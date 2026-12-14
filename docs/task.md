@@ -1,0 +1,91 @@
+# Master Project Task Tracker — Srinivasa Jewellery & Works
+
+**Rule:** Update checkboxes as tasks are verified. Do not mark testing or production-readiness items complete without command/test output evidence.
+
+---
+
+## Phase 0 — Documentation Generation
+- [x] Read `AGENTS.md` and `docs/source-requirements.md` completely
+- [x] Produce Phase 0 implementation plan and obtain user approval
+- [x] Generate `README.md`
+- [x] Generate all 17 specification files in `docs/` (`project-requirements.md` through `task.md`)
+- [x] Generate all 7 phase prompt files in `prompts/` (`01-project-setup.md` through `07-deployment.md`)
+- [x] Preserve `AGENTS.md` and `docs/source-requirements.md` unmodified
+- [x] Audit requirement IDs, consistency, out-of-scope rules, and unresolved dependencies
+- [x] Apply all 8 Phase 0 independent audit documentation corrections (RLS/search_path/column protection, media FK & triggers, wishlist batch IDs, secure preview, hreflang symmetry, root tests/unit & proxy/middleware exclusion, CSP/Cloudinary origins, 8 GA4 events)
+- [x] Obtain user approval to begin Phase 1
+
+## Phase 1 — Project Setup (`prompts/01-project-setup.md`)
+- [x] Verify Node.js, npm, and Git versions (`Node v24.16.0`, `npm 11.13.0`, `Git 2.54.0.windows.1`)
+- [x] Initialize Next.js App Router (`16.5.1`) + TypeScript + Tailwind CSS + ESLint
+- [x] Configure `shadcn/ui` (`components.json`, `Button`) and `lucide-react`
+- [x] Establish `src/` modular folder structure, root `tests/unit/`, and `.env.example`
+- [x] Configure proposed colour & typography tokens (`#141210`, `#C5A059`, `#FAF7F0`, `#722F37`, self-hosted `Playfair Display`, `Inter`, `Noto Sans Telugu`)
+- [x] Configure `next-intl` (`en` default, `te`) with `src/proxy.ts` (`/` -> `/en`, `/admin` & `/api` excluded) and starter `en.json` / `te.json`
+- [x] Build temporary bilingual verification homepage & `/admin` English-only placeholder
+- [x] Configure Vitest smoke tests (`5/5` passed) & verify lint, `tsc --noEmit`, production build, `npm audit`, and isolated Playwright browser/responsive verification (`375px`, `768px`, `1440px`)
+- [ ] Obtain user approval to begin Phase 2
+
+## Phase 2 — Frontend Development (`prompts/02-frontend.md`)
+- [ ] Implement dark/ivory layout, header, responsive drawer, and keyboard-accessible Mega Menu with category images
+- [ ] Implement all 16 homepage sections (using clearly marked sample data)
+- [ ] Implement `/[locale]/jewellery`, `/[locale]/jewellery/[material]`, `/[locale]/category/[slug]`
+- [ ] Implement `/[locale]/collections` and `/[locale]/collections/[slug]`
+- [ ] Implement `/[locale]/search`, 7 filters (no price filter), 3 sorts (no price sort), URL sync, `Load More` skeletons/empty/error states
+- [ ] Implement `/[locale]/product/[slug]` (1–5 images + zoom, optional video, dynamic specs, Price on Enquiry, WhatsApp CTA, Wishlist button, Share, Related products)
+- [ ] Implement `localStorage` wishlist & `/[locale]/wishlist`
+- [ ] Implement `/[locale]/about`, `/[locale]/services`, `/[locale]/contact`, `/[locale]/privacy-policy`, `/[locale]/terms`
+- [ ] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), and `axe-core` accessibility
+- [ ] Obtain user approval to begin Phase 3
+
+## Phase 3 — Backend Development (`prompts/03-backend.md`)
+- [ ] Configure Supabase client (`@supabase/ssr` / `@supabase/supabase-js`)
+- [ ] Create versioned SQL migrations for 21 core tables + `slug_redirects`, constraints, triggers (max 5 images + 1 video), and indexes
+- [ ] Implement PostgreSQL RLS policies (`is_verified_owner()`) & disable public admin signup
+- [ ] Implement single-owner Supabase Auth + TOTP MFA enforcement (`aal2`)
+- [ ] Implement `src/server/repositories/*`, `src/server/services/*`, and Zod validation schemas
+- [ ] Implement public & admin Route Handlers (`/api/products`, `/api/search`, `/api/categories`, `/api/collections`, `/api/metal-rates`, `/api/admin/*`)
+- [ ] Implement Next.js `unstable_cache` / `revalidateTag` targeted cache invalidation
+- [ ] Replace frontend sample data with live DB queries & verify HTTP 404/301 handling
+- [ ] Run Vitest unit/integration tests, lint, typecheck, and build
+- [ ] Obtain user approval to begin Phase 4
+
+## Phase 4 — Admin Panel (`prompts/04-admin-panel.md`)
+- [ ] Build English-only responsive `/admin` shell + Login + TOTP MFA flow
+- [ ] Implement Module 1: Dashboard (inventory stats + audit feed)
+- [ ] Implement Module 2: Product Management (CRUD, dynamic specs, 5-image reorder/primary, preview, publish/archive/restore, bulk actions)
+- [ ] Implement Modules 3–5: Material, Category (mega menu images + attribute bindings), Collection Management
+- [ ] Implement Modules 6–10: Media Library UI, Homepage CMS, Page Management, Navigation Management, Translation Management
+- [ ] Implement Modules 11–12 & 16–20: Metal Rates, Customer Reviews, SEO Management, Business Settings, Admin Security, Activity Logs, Backup Status
+- [ ] Verify admin auth guards & Playwright E2E admin workflows
+- [ ] Obtain user approval to begin Phase 5
+
+## Phase 5 — Integrations (`prompts/05-integrations.md`)
+- [ ] Implement Cloudinary signed upload endpoint (`/api/admin/media/sign`), optimization presets, and safe deletion checks
+- [ ] Implement server-side Gemini API Telugu draft translation (`/api/admin/translate`) with graceful fallback
+- [ ] Wire WhatsApp configurable number & GA4 click tracking
+- [ ] Implement CSV/Excel bulk product import (`draft` staging + validation/duplicate report)
+- [ ] Implement SSRF-hardened Authorized External Data Importer (`draft` staging + source allowlist)
+- [ ] Implement pre-rendered Remotion promotional video compositions (`remotion/`) + poster/reduced-motion playback
+- [ ] Implement GA4 + server-side GA Data API Admin Analytics widget + Google Search Console metadata/verification hooks
+- [ ] Configure Sentry error monitoring + backup automation scripts (`scripts/backup/`)
+- [ ] Obtain user approval to begin Phase 6
+
+## Phase 6 — Testing & Optimization (`prompts/06-testing.md`)
+- [ ] Run full Vitest unit & integration suite
+- [ ] Run full Playwright E2E suite (public + admin + EN/TE + mobile/tablet/desktop)
+- [ ] Run `axe-core` WCAG 2.2 AA audit & keyboard navigation verification
+- [ ] Run OWASP ZAP security scan & manual RLS/MFA/SSRF/price-leakage tests (0 critical/high issues)
+- [ ] Run SEO audit (`sitemap.xml`, `robots.txt`, `hreflang`, canonicals, JSON-LD, 404/301)
+- [ ] Run Lighthouse / PageSpeed optimization (LCP <= 2.5s, INP <= 200ms, CLS <= 0.1, Lab >= 90)
+- [ ] Run authorized `k6` load tests at 100, 500, and 1,000 VUs; document bottlenecks/upgrades
+- [ ] Execute staging backup restoration drill (verify RPO/RTO)
+- [ ] Obtain business owner UAT sign-off & approval for Phase 7
+
+## Phase 7 — Production Deployment (`prompts/07-deployment.md`)
+- [ ] Verify commercial production hosting plan (non-Hobby Vercel), custom domain, and HTTPS
+- [ ] Configure GitHub Actions CI/CD (lint, typecheck, test, build)
+- [ ] Provision production Supabase, run migrations, configure TOTP MFA owner account & production secrets
+- [ ] Purge all dev/sample data; publish verified owner inventory, media, reviews, and Wanaparthy settings
+- [ ] Activate GA4, Google Search Console sitemap submission, Sentry, uptime monitoring, and daily encrypted backups
+- [ ] Verify production smoke checks, rollback readiness, and complete business owner handover

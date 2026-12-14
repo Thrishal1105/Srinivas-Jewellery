@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "title": "Srinivasa Jewellery & Works | Wanaparthy",
+    "description": "Phase 1 bilingual foundation verification for Srinivasa Jewellery & Works, Wanaparthy."
+  },
+  "header": {
+    "brandName": "Srinivasa Jewellery & Works",
+    "location": "Wanaparthy, Telangana",
+    "switchLanguageLabel": "Switch Language",
+    "english": "EN",
+    "telugu": "తెలుగు"
+  },
+  "setupHero": {
+    "badge": "Phase 1 — Foundation Verification",
+    "headline": "Timeless Craftsmanship in Gold, Silver, Platinum & Diamond",
+    "subheadline": "Bilingual Next.js App Router, design tokens, and typography foundation initialized for Srinivasa Jewellery & Works.",
+    "primaryAction": "View in Telugu",
+    "secondaryAction": "Admin Route Check"
+  },
+  "tokensPreview": {
+    "sectionTitle": "Design System & Localization Verification",
+    "sectionSubtitle": "Validating mixed dark cinematic hero, warm ivory catalogue surface, and English / Telugu typography.",
+    "paletteLabel": "Proposed Brand Palette",
+    "typographyLabel": "Typography Check",
+    "teluguSample": "శ్రీనివాస జ్యువెలరీ & వర్క్స్ — వనపర్తి",
+    "statusNote": "Temporary Phase 1 verification page. Full public catalogue and sample inventory begin in Phase 2."
+  }
+}
