@@ -24,18 +24,18 @@
 - [x] Configure `next-intl` (`en` default, `te`) with `src/proxy.ts` (`/` -> `/en`, `/admin` & `/api` excluded) and starter `en.json` / `te.json`
 - [x] Build temporary bilingual verification homepage & `/admin` English-only placeholder
 - [x] Configure Vitest smoke tests (`5/5` passed) & verify lint, `tsc --noEmit`, production build, `npm audit`, and isolated Playwright browser/responsive verification (`375px`, `768px`, `1440px`)
-- [ ] Obtain user approval to begin Phase 2
+- [x] Obtain user approval to begin Phase 2
 
 ## Phase 2 — Frontend Development (`prompts/02-frontend.md`)
-- [ ] Implement dark/ivory layout, header, responsive drawer, and keyboard-accessible Mega Menu with category images
-- [ ] Implement all 16 homepage sections (using clearly marked sample data)
-- [ ] Implement `/[locale]/jewellery`, `/[locale]/jewellery/[material]`, `/[locale]/category/[slug]`
-- [ ] Implement `/[locale]/collections` and `/[locale]/collections/[slug]`
-- [ ] Implement `/[locale]/search`, 7 filters (no price filter), 3 sorts (no price sort), URL sync, `Load More` skeletons/empty/error states
-- [ ] Implement `/[locale]/product/[slug]` (1–5 images + zoom, optional video, dynamic specs, Price on Enquiry, WhatsApp CTA, Wishlist button, Share, Related products)
-- [ ] Implement `localStorage` wishlist & `/[locale]/wishlist`
-- [ ] Implement `/[locale]/about`, `/[locale]/services`, `/[locale]/contact`, `/[locale]/privacy-policy`, `/[locale]/terms`
-- [ ] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), and `axe-core` accessibility
+- [x] Implement dark/ivory layout, header, responsive drawer, and keyboard-accessible Mega Menu with category images
+- [x] Implement all 16 homepage sections (using clearly marked 30-product sample data and supplied brand logo/banners)
+- [x] Implement `/[locale]/jewellery`, `/[locale]/jewellery/[material]`, `/[locale]/category/[slug]`
+- [x] Implement `/[locale]/collections` and `/[locale]/collections/[slug]`
+- [x] Implement `/[locale]/search`, 7 filters (no price filter), 3 sorts (no price sort), URL sync, `Load More` skeletons/empty/error states
+- [x] Implement `/[locale]/product/[slug]` (1–5 images + zoom, optional video slot, dynamic specs, Price on Enquiry, WhatsApp CTA, Wishlist button, Share, Related products, missing-Telugu fallback + `hreflang` symmetry)
+- [x] Implement `localStorage` wishlist (`sjw_wishlist_v1`) & `/[locale]/wishlist` with unavailable-item reconciliation
+- [x] Implement `/[locale]/about`, `/[locale]/services`, `/[locale]/contact`, `/[locale]/privacy-policy`, `/[locale]/terms`
+- [x] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), `Vitest` (`16/16`), `Playwright` (`14/14`), and `axe-core` WCAG 2.2 AA (`0` critical/serious)
 - [ ] Obtain user approval to begin Phase 3
 
 ## Phase 3 — Backend Development (`prompts/03-backend.md`)

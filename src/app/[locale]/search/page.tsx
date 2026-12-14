@@ -1,0 +1,48 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CatalogueExplorer } from "@/components/products/CatalogueExplorer";
+import type { AppLocale } from "@/types/locale";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "catalogue" });
+  return {
+    title: t("searchTitle"),
+    description: t("searchSubtitle"),
+    robots: { index: false, follow: true },
+  };
+}
+
+export default async function SearchPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "catalogue" });
+
+  return (
+    <main>
+      <div className="bg-[#141210] px-4 py-12 text-[#FAF7F0] sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="font-display text-3xl font-semibold text-[#C5A059] sm:text-4xl">
+            {t("searchTitle")}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#FAF7F0]/80 sm:text-base">
+            {t("searchSubtitle")}
+          </p>
+        </div>
+      </div>
+
+      <Suspense fallback={<div className="mx-auto max-w-7xl p-8">Loading...</div>}>
+        <CatalogueExplorer locale={locale as AppLocale} />
+      </Suspense>
+    </main>
+  );
+}

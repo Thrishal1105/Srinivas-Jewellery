@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#F1E9D8"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C178"/>
+      <stop offset="100%" stop-color="#9A742E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8C2D38"/>
+      <stop offset="100%" stop-color="#520B12"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="480" fill="url(#bg)"/>
+  <rect x="16" y="16" width="368" height="448" rx="14" fill="none" stroke="#E8E1D5" stroke-width="1.5" opacity="0.8"/>
+  <circle cx="200" cy="195" r="122" fill="none" stroke="#E8E1D5" stroke-width="1" stroke-dasharray="3 5" opacity="0.65"/>
+  <path d="M130 95 C140 275 260 275 270 95" fill="none" stroke="url(#metal)" stroke-width="8" stroke-dasharray="10 5" stroke-linecap="round"/><path d="M145 105 C155 255 245 255 255 105" fill="none" stroke="url(#metal)" stroke-width="3" opacity="0.7"/>
+  <text x="200" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="3" fill="#722F37">22K GOLD CRAFT</text>
+  <text x="200" y="422" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" letter-spacing="1.5" fill="#722F37" opacity="0.72">SAMPLE PLACEHOLDER • CHAIN</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#F4E8E1"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9A86C"/>
+      <stop offset="100%" stop-color="#8B5E2E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#115E59"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="480" fill="url(#bg)"/>
+  <rect x="16" y="16" width="368" height="448" rx="14" fill="none" stroke="#E8E1D5" stroke-width="1.5" opacity="0.8"/>
+  <circle cx="200" cy="195" r="122" fill="none" stroke="#E8E1D5" stroke-width="1" stroke-dasharray="3 5" opacity="0.65"/>
+  <polygon points="200,115 245,165 225,245 175,245 155,165" fill="none" stroke="url(#metal)" stroke-width="8"/><circle cx="200" cy="185" r="26" fill="url(#accent)" stroke="url(#metal)" stroke-width="4"/>
+  <text x="200" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="3" fill="#722F37">ARTISAN FASHION</text>
+  <text x="200" y="422" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" letter-spacing="1.5" fill="#722F37" opacity="0.72">SAMPLE PLACEHOLDER • FASHION</text>
+</svg>

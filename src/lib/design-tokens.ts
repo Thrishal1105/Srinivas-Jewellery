@@ -6,7 +6,7 @@
 export const BRAND_COLOURS = {
   obsidian: "#141210",
   gold: "#C5A059",
-  goldAccessible: "#9A742E",
+  goldAccessible: "#7A591E",
   ivory: "#FAF7F0",
   maroon: "#722F37",
   white: "#FFFFFF",

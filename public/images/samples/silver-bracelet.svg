@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#F8F8F9"/>
+      <stop offset="100%" stop-color="#ECEEF2"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2E6ED"/>
+      <stop offset="100%" stop-color="#8E96A4"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="480" fill="url(#bg)"/>
+  <rect x="16" y="16" width="368" height="448" rx="14" fill="none" stroke="#E8E1D5" stroke-width="1.5" opacity="0.8"/>
+  <circle cx="200" cy="195" r="122" fill="none" stroke="#E8E1D5" stroke-width="1" stroke-dasharray="3 5" opacity="0.65"/>
+  <ellipse cx="200" cy="205" rx="82" ry="50" fill="none" stroke="url(#metal)" stroke-width="10" stroke-dasharray="16 6"/><circle cx="200" cy="155" r="12" fill="url(#accent)" stroke="url(#metal)" stroke-width="3"/><circle cx="155" cy="164" r="8" fill="url(#metal)"/><circle cx="245" cy="164" r="8" fill="url(#metal)"/>
+  <text x="200" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="3" fill="#722F37">STERLING SILVER</text>
+  <text x="200" y="422" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" letter-spacing="1.5" fill="#722F37" opacity="0.72">SAMPLE PLACEHOLDER • BRACELET</text>
+</svg>

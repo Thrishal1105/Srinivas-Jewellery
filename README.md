@@ -2,7 +2,7 @@
 
 A premium, bilingual (English & Telugu), catalogue-based jewellery discovery and WhatsApp enquiry platform for **Srinivasa Jewellery & Works** (Wanaparthy, Telangana, India), developed by **AutomateZero** using Google Antigravity.
 
-> **Project Status:** Phase 1 — Project Setup Complete (Pending Phase 2 Approval; ESLint, TypeScript, Vitest 5/5, Next.js build, `npm audit`, and isolated Playwright browser checks verified).
+> **Project Status:** Phase 2 — Frontend Development Complete (Pending Phase 3 Approval; all 14 public routes, 16 homepage sections, 16 Vitest unit tests, and 14 Playwright + `axe-core` E2E tests verified).
 > **Authoritative Sources:** [AGENTS.md](./AGENTS.md) and [docs/source-requirements.md](./docs/source-requirements.md).
 
 ---
