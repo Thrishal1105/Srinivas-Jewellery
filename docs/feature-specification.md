@@ -1,4 +1,4 @@
-# Feature Specification — Srinivasa Jewellery & Works
+# Feature Specification — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-NAV-*`, `REQ-HMP-*`, `REQ-CAT-*`, `REQ-SRC-*`, `REQ-PDP-*`, `REQ-WA-*`, `REQ-WSH-*`, `REQ-MET-*`, `REQ-I18N-*`, `REQ-REV-*`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 9–20, 23–24
@@ -68,7 +68,7 @@ The homepage renders up to **16 predefined CMS sections** in order. Sections 1, 
 | 9 | Bestselling Products | `homepage_sections` (`bestsellers`) | Published products with `is_bestseller = true`. |
 | 10 | Custom Jewellery & Repair Services | `homepage_sections` (`services_highlight`) | Highlights bespoke design & repair in Wanaparthy with direct WhatsApp enquiry CTA. |
 | 11 | About the Business | `homepage_sections` (`about_teaser`) | Heritage & trust story linking to `/[locale]/about`. |
-| 12 | Quality & Craftsmanship | `homepage_sections` (`craftsmanship`) | Purity/craftsmanship pillars (using only verified hallmark/purity claims). |
+| 12 | Quality & Craftsmanship | `homepage_sections` (`craftsmanship`) | Purity/craftsmanship pillars (using owner-verified `22K (916) Gold` and BIS Hallmark wording per [docs/owner-decisions.md](./owner-decisions.md), strictly where applicable). |
 | 13 | Genuine Customer Reviews | `homepage_sections` (`reviews`) | Admin-approved genuine reviews + external "Write/View Google Review" link. |
 | 14 | Store Location & Google Maps | `homepage_sections` (`store_location`) | Wanaparthy address, phone, hours, embedded/linked Google Maps, directions CTA. |
 | 15 | Footer & Social Links | `site_settings` + `navigation_items` | Dark luxury footer, quick links, contact info, social links, legal links. |
@@ -170,7 +170,7 @@ Bridal, Traditional, Modern, Daily Wear, Festive, New Arrivals, Featured Collect
   Thank you.
   ```
 - **General & Custom/Repair Templates:**
-  - General: `"Hello, I would like to enquire about jewellery at Srinivasa Jewellery & Works, Wanaparthy."`
+  - General: `"Hello, I would like to enquire about jewellery at Srinivas Jewellery & Works, Wanaparthy."`
   - Custom/Repair: `"Hello, I would like to enquire about custom jewellery design or jewellery repair services."`
 - **Analytics:** Every WhatsApp CTA click dispatches a GA4 `whatsapp_click` event (`enquiry_type`, `item_id`, `source_page`, `locale`). Note: click tracking measures intent, not confirmed sales.
 

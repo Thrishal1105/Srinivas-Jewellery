@@ -4,6 +4,7 @@
 
 ## Required Pre-Reading
 - `AGENTS.md`
+- `docs/owner-decisions.md`
 - `docs/media-management.md`
 - `docs/security-checklist.md`
 - `docs/seo-strategy.md`

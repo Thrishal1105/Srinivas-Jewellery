@@ -7,9 +7,11 @@ test.describe("Homepage Sections & Metal Rates Bar Policy", () => {
     await page.goto("/en");
     const rateBar = page.getByTestId("metal-rates-announcement-bar");
     await expect(rateBar).toBeVisible();
-    await expect(rateBar).toContainText("22K Gold");
+    await expect(rateBar).toContainText("22K (916) Gold");
     await expect(rateBar).toContainText("24K Gold");
     await expect(rateBar).toContainText("Silver");
+    await expect(page.locator("header")).toContainText("Srinivas Jewellery & Works");
+    await expect(page.locator("body")).not.toContainText("Srinivasa Jewellery & Works");
     await expect(page.getByTestId("floating-whatsapp-button")).toBeVisible();
 
     // Verify metal rates bar is NOT shown on interior pages
@@ -30,6 +32,7 @@ test.describe("Homepage Sections & Metal Rates Bar Policy", () => {
     await expect(page.getByText("Visit Our Wanaparthy Showroom")).toBeVisible();
 
     await page.goto("/te");
+    await expect(page.locator("header")).toContainText("శ్రీనివాస జ్యూవెల్లరి & వర్క్స్");
     await expect(page.getByText("లోహం ప్రకారం ఆభరణాలు")).toBeVisible();
     await expect(page.getByText("మా వనపర్తి షోరూమ్‌ను సందర్శించండి")).toBeVisible();
   });

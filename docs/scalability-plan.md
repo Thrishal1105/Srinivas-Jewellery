@@ -1,4 +1,4 @@
-# Scalability & Performance Plan — Srinivasa Jewellery & Works
+# Scalability & Performance Plan — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-PRF-001`, `REQ-SCL-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 32–33

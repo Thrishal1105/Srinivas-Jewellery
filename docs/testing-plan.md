@@ -1,4 +1,4 @@
-# Testing & Quality Assurance Plan — Srinivasa Jewellery & Works
+# Testing & Quality Assurance Plan — Srinivas Jewellery & Works
 
 **Requirement Coverage:** All `REQ-*` verification gates  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 38, 45

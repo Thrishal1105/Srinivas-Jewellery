@@ -1,5 +1,5 @@
 /**
- * Proposed design system tokens for Srinivasa Jewellery & Works.
+ * Proposed design system tokens for Srinivas Jewellery & Works.
  * Derived from docs/ui-ux-guidelines.md and docs/source-requirements.md Section 8.
  * Pending final brand asset verification before Phase 7 production release.
  */

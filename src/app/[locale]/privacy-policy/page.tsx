@@ -56,7 +56,7 @@ export default async function PrivacyPolicyPage({
         ) : (
           <>
             <p>
-              <strong>1. No Customer Accounts or Payments:</strong> Srinivasa Jewellery & Works operates as an enquiry-based catalogue without customer registration, shopping carts, or online payment gateways.
+              <strong>1. No Customer Accounts or Payments:</strong> Srinivas Jewellery & Works operates as an enquiry-based catalogue without customer registration, shopping carts, or online payment gateways.
             </p>
             <p>
               <strong>2. Local Wishlist Storage:</strong> Items saved to your wishlist are stored strictly inside your own browser&apos;s <code>localStorage</code> and are never transmitted to or stored in a user database.

@@ -1,4 +1,4 @@
-# Infrastructure & Cost Estimation — Srinivasa Jewellery & Works
+# Infrastructure & Cost Estimation — Srinivas Jewellery & Works
 
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 35, 44
 

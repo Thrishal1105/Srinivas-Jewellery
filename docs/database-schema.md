@@ -1,4 +1,4 @@
-# Database Schema Specification — Srinivasa Jewellery & Works
+# Database Schema Specification — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-CAT-001`..`007`, `REQ-HMP-002`..`003`, `REQ-MET-001`, `REQ-I18N-001`, `REQ-IMP-001`..`002`, `REQ-MED-001`, `REQ-REV-001`, `REQ-SEC-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Section 27

@@ -33,6 +33,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
   const megaContainerRef = useRef<HTMLDivElement | null>(null);
   const megaTriggerRef = useRef<HTMLButtonElement | null>(null);
   const openedByHoverRef = useRef(false);
+  const hoverOpenedAtRef = useRef(0);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -210,6 +211,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
             onMouseEnter={() => {
               if (!megaOpen) {
                 openedByHoverRef.current = true;
+                hoverOpenedAtRef.current = Date.now();
                 setMegaOpen(true);
               }
             }}
@@ -224,11 +226,15 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
               aria-expanded={megaOpen}
               aria-controls="desktop-jewellery-mega-menu"
               onClick={() => {
-                if (megaOpen && openedByHoverRef.current) {
+                if (openedByHoverRef.current) {
                   openedByHoverRef.current = false;
+                  if (Date.now() - hoverOpenedAtRef.current < 350) {
+                    setMegaOpen(true);
+                    return;
+                  }
+                  setMegaOpen(false);
                   return;
                 }
-                openedByHoverRef.current = false;
                 setMegaOpen((prev) => !prev);
               }}
               className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"

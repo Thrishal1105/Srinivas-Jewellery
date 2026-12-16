@@ -1,6 +1,6 @@
-# Master Implementation Plan — Srinivasa Jewellery & Works
+# Master Implementation Plan — Srinivas Jewellery & Works
 
-**Source:** [docs/source-requirements.md](./source-requirements.md) Sections 40–41, 44–46  
+**Source:** [docs/source-requirements.md](./source-requirements.md) Sections 40–41, 44–46; [docs/owner-decisions.md](./owner-decisions.md)  
 **Rule:** Development proceeds **strictly one approved phase at a time**. Stop and obtain owner/human approval at every phase boundary.
 
 ---
@@ -37,4 +37,4 @@ flowchart TD
 | **Phase 4 — Admin Panel** | 5–8 days | Responsive English-only Admin UI across all 20 modules (Dashboard, Products/Dynamic Specs/Workflow, Materials/Categories/Collections, Homepage/Pages/Nav, Media Library UI, Translations UI, Metal Rates, Reviews, Settings, Security/MFA, Audit Logs, Backup view); Playwright admin E2E. | None (uses dev Supabase) |
 | **Phase 5 — Integrations** | 3–5 days | Cloudinary signed uploads + transforms; Gemini server-side Telugu drafts; WhatsApp click tracking; CSV/Excel bulk import; SSRF-hardened authorized external importer; Remotion/Veo pre-rendered videos; GA4 + Data API; Search Console config; Sentry; backup automation scripts. | Cloudinary account, Gemini key, GA4 property, authorized importer source URLs |
 | **Phase 6 — Testing & Optimization** | 3–5 days | Full Playwright E2E (`en`/`te`, mobile/tablet/desktop); Vitest suite; OWASP ZAP security scan (0 critical/high); `axe-core` WCAG 2.2 AA; SEO/JSON-LD audit; Lighthouse optimization; authorized `k6` load tests (100/500/1,000 VUs); backup restoration drill; Owner UAT sign-off. | Staging env + owner UAT availability |
-| **Phase 7 — Production Deployment** | 1–2 days | Commercial Vercel hosting + custom domain + HTTPS; GitHub Actions CI/CD; production Supabase migrations & env secrets; purge test data & publish verified owner inventory/media; activate GA4/GSC/Sentry/uptime/backups; rollback test & owner handover. | All 28 Section 44 inputs verified (logo, Wanaparthy NAP, WhatsApp, inventory, authorized media, domain, commercial budget) |
+| **Phase 7 — Production Deployment** | 1–2 days | Commercial Vercel hosting + custom domain + HTTPS; GitHub Actions CI/CD; production Supabase migrations & env secrets; purge test data & publish verified owner inventory/media; activate GA4/GSC/Sentry/uptime/backups; rollback test & owner handover. | Remaining Section 44 inputs verified (Wanaparthy NAP confirmation, WhatsApp, genuine reviews, live inventory, authorized media, domain, commercial budget; business name & BIS/916 purity verified in `docs/owner-decisions.md`) |

@@ -42,7 +42,7 @@ export default async function ServicesPage({
           {
             icon: Hammer,
             title: "ఆర్డర్ పై బంగారు & వెండి తయారీ",
-            desc: "బంగారు ఆభరణాలు, పెళ్లి హారాలు, గాజులు మరియు వెండి వస్తువులు మీ డిజైన్ ప్రకారం ఆర్డర్ పై తయారు చేయబడును.",
+            desc: "22K (916) BIS హాల్‌మార్క్ బంగారు ఆభరణాలు, పెళ్లి హారాలు, గాజులు మరియు వెండి వస్తువులు మీ డిజైన్ ప్రకారం ఆర్డర్ పై తయారు చేయబడును.",
           },
           {
             icon: Wrench,
@@ -64,7 +64,7 @@ export default async function ServicesPage({
           {
             icon: Hammer,
             title: "Custom Gold & Silver Making",
-            desc: "Custom gold jewellery, bridal harams, bangles, mangalsutras, and ceremonial silver ornaments crafted to order.",
+            desc: "Custom 22K (916) BIS hallmarked gold jewellery, bridal harams, bangles, mangalsutras, and ceremonial silver ornaments crafted to order.",
           },
           {
             icon: Wrench,

@@ -1,8 +1,8 @@
-# Project Requirements Specification — Srinivasa Jewellery & Works
+# Project Requirements Specification — Srinivas Jewellery & Works
 
-**Document Version:** 1.0  
-**Source of Truth:** [docs/source-requirements.md](./source-requirements.md) and [AGENTS.md](../AGENTS.md)  
-**Project:** Srinivasa Jewellery & Works (Wanaparthy, Telangana, India)  
+**Document Version:** 1.1  
+**Source of Truth:** [docs/source-requirements.md](./source-requirements.md), [docs/owner-decisions.md](./owner-decisions.md), and [AGENTS.md](../AGENTS.md)  
+**Project:** Srinivas Jewellery & Works (Wanaparthy, Telangana, India)  
 **Agency:** AutomateZero  
 
 ---
@@ -25,7 +25,7 @@ To prevent ambiguity between business mandates and engineering defaults, every s
 
 | ID | Source | Status | Requirement | Measurable Acceptance Criteria | Target Phase |
 |---|---|---|---|---|---|
-| `REQ-BUS-001` | Sec 1–4 | [CONFIRMED] | Build a dynamic jewellery catalogue and WhatsApp enquiry platform for Srinivasa Jewellery & Works, Wanaparthy. | Public catalogue browsable on web; zero cart, checkout, or payment endpoints exist. | Phase 2–3 |
+| `REQ-BUS-001` | Sec 1–4 | [CONFIRMED] | Build a dynamic jewellery catalogue and WhatsApp enquiry platform for Srinivas Jewellery & Works, Wanaparthy. | Public catalogue browsable on web; zero cart, checkout, or payment endpoints exist. | Phase 2–3 |
 | `REQ-BUS-002` | Sec 4 | [CONFIRMED] | Support 100–500 initial products across Gold, Silver, Platinum, Diamond, and Artificial Jewellery. | Catalogue supports >= 500 active products with server-side pagination and < 500ms API p95. | Phase 3, 6 |
 | `REQ-BUS-003` | Sec 4, 15 | [CONFIRMED] | Hide all product prices everywhere. | Zero price fields in public UI, HTML, API JSON responses, or JSON-LD structured data. | Phase 2–6 |
 | `REQ-BUS-004` | Sec 4, 43 | [CONFIRMED] | No customer registration, accounts, carts, checkout, or online payments. | No customer auth tables/routes or payment SDKs exist in codebase. | All |
@@ -161,14 +161,14 @@ The following items are **strictly prohibited** in the initial scope (`OOS-001` 
 
 ## 4. Unresolved Dependencies & Manual Owner Inputs (Section 44)
 
-All 28 manual inputs below remain `[UNRESOLVED]` as of Phase 0 and must be supplied/verified by the business owner or agency before their gating phase:
+Refer to [docs/owner-decisions.md](./owner-decisions.md) for owner-confirmed items resolved after Phase 2 (**#3 Verified English business name: `Srinivas Jewellery & Works`** and **#18 BIS Hallmark & `22K (916) Gold` purity authorization**). The remaining inputs below remain `[UNRESOLVED]` until confirmed for their gating phase:
 
-| Category | Unresolved Input | Gating Phase | Placeholder Policy Until Resolved |
+| Category | Status / Remaining Input | Gating Phase | Placeholder Policy Until Resolved |
 |---|---|---|---|
-| **Branding & Identity** | 1. Original business logo; 2. Final brand colours; 3. Verified business name | Phase 2 (sample) / Phase 7 (final) | Text/SVG placeholder logo + proposed `#141210`/`#C5A059`/`#FAF7F0`/`#722F37` tokens |
+| **Branding & Identity** | 1. Original business logo (`assets/brand-originals/` archived, WebP emblem live); 2. Final brand colours (pending final confirmation); ~~3. Verified business name~~ (**Resolved:** `Srinivas Jewellery & Works`) | Phase 2 (done) / Phase 7 (final) | Optimized WebP emblem + proposed `#141210`/`#C5A059`/`#FAF7F0`/`#722F37` tokens |
 | **Store & Contact** | 4. Verified address; 5. Verified phone; 6. WhatsApp Business number; 7. Business hours; 8. Google Business Profile URL; 9. Google Maps location; 10. Social media links; 11. Actual business service offerings | Phase 2 (sample) / Phase 7 (final) | Clearly labelled sample Wanaparthy placeholder data; blocked from production deploy |
-| **Design Research** | 12. Exact reference website URLs (Lalithaa, CBJ Gold, platinum inspiration) | Phase 2 | Layout research relies on general luxury jewellery conventions until URLs verified |
-| **Catalogue & Proof** | 13. Actual jewellery product inventory; 14. Authorized product images; 15. Authorized product descriptions; 16. Store photographs; 17. Genuine customer reviews (with permission); 18. Verified purity & hallmark claims | Phase 2–5 (sample) / Phase 7 (final) | Sample/demo products (`status=draft` or seeded dev fixtures) strictly barred from production |
+| **Design Research** | 12. Exact reference website URLs (Lalithaa, CBJ Gold, platinum inspiration) | Phase 2 (done) | Reference websites reviewed during Phase 2 design planning |
+| **Catalogue & Proof** | 13. Actual jewellery product inventory; 14. Authorized product images; 15. Authorized product descriptions; 16. Store photographs; 17. Genuine customer reviews (with permission); ~~18. Verified purity & hallmark claims~~ (**Resolved:** Owner-verified BIS Hallmark & `22K (916) Gold` where applicable) | Phase 2–5 (sample) / Phase 7 (final) | Sample/demo products (`status=draft` or seeded dev fixtures) strictly barred from production; hallmark/916 wording restricted to verified applicable gold items |
 | **Dev Infrastructure** | 19. Supabase account; 20. Cloudinary account; 21. Gemini API credentials; 22. GA4 property; 23. Google Search Console config; 24. GitHub repository | Phase 3 / Phase 5 / Phase 7 | Local mock/dev environment variables in `.env.example` |
 | **Production & Ops** | 25. Domain name; 26. Commercial hosting plan; 27. Off-platform backup destination; 28. Approved production budget | Phase 6–7 | Preview deployments & planning budget placeholders only |
 

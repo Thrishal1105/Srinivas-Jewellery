@@ -4,6 +4,7 @@
 
 ## Required Pre-Reading
 - `AGENTS.md`
+- `docs/owner-decisions.md`
 - `docs/admin-panel.md`
 - `docs/database-schema.md`
 - `docs/api-specification.md`

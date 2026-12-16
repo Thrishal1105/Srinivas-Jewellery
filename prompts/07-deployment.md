@@ -1,17 +1,18 @@
 # Phase 7 Prompt — Production Deployment & Owner Handover
 
-**Phase Goal:** Deploy the verified Srinivasa Jewellery & Works platform onto commercial production infrastructure with verified business data, custom domain + HTTPS, active monitoring, automated encrypted backups, and complete owner handover.
+**Phase Goal:** Deploy the verified Srinivas Jewellery & Works platform onto commercial production infrastructure with verified business data, custom domain + HTTPS, active monitoring, automated encrypted backups, and complete owner handover.
 
 ## Required Pre-Reading
 - `AGENTS.md`
+- `docs/owner-decisions.md`
 - `docs/deployment-guide.md`
 - `docs/backup-recovery.md`
 - `docs/cost-estimation.md`
 - `docs/project-requirements.md` (Sections 4–5: Unresolved Dependencies & Production Acceptance Gate)
 
-## Pre-Launch Gate (Verify All 28 Section 44 Inputs)
-Confirm **all** manual inputs are supplied and verified before deploying to production:
-- Business logo, final brand colours, verified business name, Wanaparthy address, phone, WhatsApp Business number, hours, Google Business Profile URL, Google Maps location, social links, verified services, verified purity/hallmark claims.
+## Pre-Launch Gate (Verify Remaining Section 44 Inputs & Owner Decisions)
+Confirm **all** manual inputs are supplied and verified before deploying to production (`Srinivas Jewellery & Works` English name and BIS Hallmark / `22K (916) Gold` authorization already confirmed in `docs/owner-decisions.md`):
+- Business logo confirmation, final brand colours, Wanaparthy address/phone/hours confirmation, WhatsApp Business number confirmation, Google Business Profile URL, Google Maps coordinates, social links, verified services.
 - Actual jewellery inventory (100–500 products), authorized product images/descriptions, store photos, genuine permission-verified customer reviews.
 - Production Supabase, Cloudinary, Gemini, GA4, Search Console, GitHub, commercial Vercel hosting plan (NOT Vercel Hobby), custom domain, encrypted off-platform backup destination, and approved production budget.
 

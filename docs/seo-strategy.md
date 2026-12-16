@@ -1,7 +1,7 @@
-# SEO Strategy — Srinivasa Jewellery & Works
+# SEO Strategy — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-SEO-001`, `REQ-I18N-003`, `REQ-BUS-003`  
-**Source:** [docs/source-requirements.md](./source-requirements.md) Sections 20, 30
+**Source:** [docs/source-requirements.md](./source-requirements.md) Sections 20, 30; [docs/owner-decisions.md](./owner-decisions.md)
 
 ---
 
@@ -31,7 +31,7 @@
 > **Strict Truthfulness & Zero-Price Rule:** Never emit `offers`, `price`, `priceCurrency`, or fabricated `aggregateRating`/`review` fields. Hidden-price products intentionally omit `Offer` pricing, meaning Google Shopping price rich snippets will not apply.
 
 1. **`JewelryStore` + `Organization` (Homepage & Contact):** Verified business name, Wanaparthy address (`PostalAddress`), telephone, opening hours (`openingHoursSpecification`), Google Maps URL, logo, and social `sameAs` links sourced from `site_settings`.
-2. **`Product` (PDP):** `name`, `sku`, `image` array (up to 5 Cloudinary URLs), `description`, `material`, `brand` (`Srinivasa Jewellery & Works`), and `url`. No `offers.price`.
+2. **`Product` (PDP):** `name`, `sku`, `image` array (up to 5 Cloudinary URLs), `description`, `material`, `brand` (`Srinivas Jewellery & Works`), and `url`. No `offers.price`.
 3. **`BreadcrumbList`:** Emitted on Material, Category, Collection, and Product Detail pages matching visible breadcrumb trails.
 
 ---

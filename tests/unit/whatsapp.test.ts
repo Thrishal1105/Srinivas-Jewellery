@@ -29,6 +29,9 @@ describe("WhatsApp URL builders", () => {
 
   it("builds general and custom repair links", () => {
     expect(buildGeneralWhatsAppUrl("9603842224")).toContain("https://wa.me/919603842224?text=");
+    expect(decodeURIComponent(buildGeneralWhatsAppUrl("9603842224"))).toContain(
+      "Srinivas Jewellery & Works",
+    );
     expect(decodeURIComponent(buildCustomRepairWhatsAppUrl("9603842224"))).toContain(
       "custom jewellery design or jewellery repair",
     );

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Srinivasa Jewellery & Works | Wanaparthy",
-    "description": "Explore handcrafted Gold, Silver, Platinum, Diamond, and Artificial jewellery at Srinivasa Jewellery & Works, Wanaparthy. Enquire directly on WhatsApp."
+    "title": "Srinivas Jewellery & Works | Wanaparthy",
+    "description": "Explore handcrafted Gold, Silver, Platinum, Diamond, and Artificial jewellery at Srinivas Jewellery & Works, Wanaparthy. Enquire directly on WhatsApp."
   },
   "brand": {
-    "name": "Srinivasa Jewellery & Works",
+    "name": "Srinivas Jewellery & Works",
     "proprietor": "Pro. Kalvakolu Srinivas Chari",
     "locationShort": "Wanaparthy, Telangana",
     "address": "Beside Sai Hospital, Shankar Ganj, Wanaparthy, Telangana",
@@ -13,7 +13,7 @@
   "announcement": {
     "label": "Store Metal Rates (INR / gram)",
     "sampleTag": "Sample Rates",
-    "gold22k": "22K Gold",
+    "gold22k": "22K (916) Gold",
     "gold24k": "24K Gold",
     "silver": "Silver",
     "perGram": "/g",
@@ -64,13 +64,13 @@
     "servicesSubtitle": "Gold and silver ornaments made to order with attentive repair, polishing, and resizing.",
     "servicesCta": "Discuss Custom Order",
     "aboutTitle": "A Legacy of Trust in Wanaparthy",
-    "aboutBody": "Led by Pro. Kalvakolu Srinivas Chari beside Sai Hospital in Shankar Ganj, Srinivasa Jewellery & Works blends traditional Telugu goldsmithing with transparent craftsmanship.",
+    "aboutBody": "Led by Pro. Kalvakolu Srinivas Chari beside Sai Hospital in Shankar Ganj, Srinivas Jewellery & Works blends traditional Telugu goldsmithing with transparent craftsmanship.",
     "aboutCta": "Read Our Story",
     "craftTitle": "Purity, Craftsmanship & Care",
     "craftSubtitle": "Built around honest weight guidance, intricate detailing, and personalized showroom consultation.",
     "craftPillars": {
-      "oneTitle": "Gold, Silver, Diamond & Platinum",
-      "oneDesc": "Thoughtfully crafted jewellery across five materials with clear specification transparency.",
+      "oneTitle": "BIS Hallmarked Gold & Pure Metals",
+      "oneDesc": "Owner-verified 22K (916) BIS hallmarked gold alongside silver, diamond, platinum, and festive artificial jewellery with item-level specifications.",
       "twoTitle": "Made-to-Order Precision",
       "twoDesc": "Custom bridal suites, mangalsutras, and ceremonial silver tailored to your exact preferences.",
       "threeTitle": "Care & Repairs",
@@ -166,14 +166,14 @@
     "unavailableDesc": "This saved piece is currently archived or unavailable in the public catalogue."
   },
   "pages": {
-    "aboutTitle": "About Srinivasa Jewellery & Works",
-    "aboutIntro": "Rooted in Wanaparthy, Telangana, Srinivasa Jewellery & Works serves families with authentic gold, silver, diamond, platinum, and festive jewellery craftsmanship.",
+    "aboutTitle": "About Srinivas Jewellery & Works",
+    "aboutIntro": "Rooted in Wanaparthy, Telangana, Srinivas Jewellery & Works serves families with authentic gold, silver, diamond, platinum, and festive jewellery craftsmanship.",
     "servicesTitle": "Custom Jewellery & Repair Services",
     "servicesIntro": "From bespoke gold bridal creations and ceremonial silverware to careful repairs, resizing, and polishing.",
     "contactTitle": "Contact & Showroom Location",
     "contactIntro": "Visit us in Shankar Ganj, Wanaparthy or reach us directly on WhatsApp and phone during business hours.",
     "privacyTitle": "Privacy Policy",
-    "privacyIntro": "How Srinivasa Jewellery & Works handles website browsing, local wishlist storage, WhatsApp enquiries, and analytics.",
+    "privacyIntro": "How Srinivas Jewellery & Works handles website browsing, local wishlist storage, WhatsApp enquiries, and analytics.",
     "termsTitle": "Terms & Conditions",
     "termsIntro": "Catalogue usage terms, indicative metal rate disclosures, and WhatsApp enquiry guidelines."
   },
@@ -186,7 +186,7 @@
     "hoursLabel": "Showroom Hours",
     "privacy": "Privacy Policy",
     "terms": "Terms & Conditions",
-    "copyright": "Srinivasa Jewellery & Works, Wanaparthy. All rights reserved.",
+    "copyright": "Srinivas Jewellery & Works, Wanaparthy. All rights reserved.",
     "catalogueNote": "Catalogue & WhatsApp Enquiry Platform — No online checkout or payment processing."
   },
   "common": {

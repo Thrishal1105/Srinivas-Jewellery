@@ -4,7 +4,7 @@ import { inter } from "@/lib/fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Admin — Srinivasa Jewellery & Works",
+  title: "Admin — Srinivas Jewellery & Works",
   robots: {
     index: false,
     follow: false,
@@ -22,7 +22,7 @@ export default function AdminLayout({
         <header className="border-b border-stone-200 bg-white px-6 py-4">
           <div className="mx-auto flex max-w-5xl items-center justify-between">
             <span className="text-sm font-semibold text-stone-900">
-              Srinivasa Jewellery & Works — Admin (English-Only)
+              Srinivas Jewellery & Works — Admin (English-Only)
             </span>
             <Link
               href="/en"

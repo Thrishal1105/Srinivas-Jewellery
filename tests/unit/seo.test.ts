@@ -27,8 +27,8 @@ describe("SEO & pre-production indexing safeguards", () => {
   });
 
   it("validates NEXT_PUBLIC_SITE_URL and falls back safely", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://srinivasajewellery.in";
-    expect(getSiteUrl().origin).toBe("https://srinivasajewellery.in");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://srinivasjewellery.in";
+    expect(getSiteUrl().origin).toBe("https://srinivasjewellery.in");
 
     process.env.NEXT_PUBLIC_SITE_URL = "not-a-valid-url";
     expect(getSiteUrl().origin).toBe("http://localhost:3000");

@@ -10,7 +10,7 @@ import type {
 
 export const SITE_SETTINGS: SiteSettings = {
   businessName: {
-    en: "Srinivasa Jewellery & Works",
+    en: "Srinivas Jewellery & Works",
     te: "శ్రీనివాస జ్యూవెల్లరి & వర్క్స్",
   },
   proprietor: {
@@ -29,7 +29,7 @@ export const SITE_SETTINGS: SiteSettings = {
     te: "ప్రతి రోజు: ఉదయం 10:00 – సాయంత్రం 7:00",
   },
   googleMapsUrl: "https://maps.google.com/?q=Shankar+Ganj+Wanaparthy+Telangana",
-  googleBusinessProfileUrl: "https://maps.google.com/?q=Srinivasa+Jewellery+Wanaparthy",
+  googleBusinessProfileUrl: "https://maps.google.com/?q=Srinivas+Jewellery+Wanaparthy",
   socialLinks: {},
   tagline: {
     en: "Custom Gold & Silver Jewellery Crafted to Order",
@@ -64,8 +64,8 @@ export const MATERIALS: MaterialItem[] = [
     slug: "gold",
     name: { en: "Gold", te: "బంగారం" },
     description: {
-      en: "Traditional temple, bridal, and 22K daily-wear gold craftsmanship.",
-      te: "సాంప్రదాయ టెంపుల్, పెళ్లి మరియు రోజువారీ 22K బంగారు ఆభరణాలు.",
+      en: "Traditional temple, bridal, and daily-wear 22K (916) BIS hallmarked gold craftsmanship.",
+      te: "సాంప్రదాయ టెంపుల్, పెళ్లి మరియు రోజువారీ 22K (916) BIS హాల్‌మార్క్ బంగారు ఆభరణాలు.",
     },
     coverImage: "/images/samples/gold-necklace.svg",
     displayOrder: 1,
@@ -1013,8 +1013,8 @@ export const SAMPLE_REVIEWS: ReviewItem[] = [
     customerName: "Sample Placeholder — Customer A",
     rating: 5,
     text: {
-      en: "Sample review placeholder: Custom 91.6 bridal necklace and bangle crafting delivered with attentive finishing in Wanaparthy. Genuine owner-verified reviews will replace placeholders before launch.",
-      te: "నమూనా సమీక్ష: వనపర్తిలో ఆర్డర్ పై చేసిన 91.6 పెళ్లి హారం మరియు గాజుల నైపుణ్యం చాలా బాగుంది (ప్రయోగ నమూనా).",
+      en: "Sample review placeholder: Custom 22K (916) bridal necklace and bangle crafting delivered with attentive finishing in Wanaparthy. Genuine owner-verified reviews will replace placeholders before launch.",
+      te: "నమూనా సమీక్ష: వనపర్తిలో ఆర్డర్ పై చేసిన 22K (916) పెళ్లి హారం మరియు గాజుల నైపుణ్యం చాలా బాగుంది (ప్రయోగ నమూనా).",
     },
     source: "Sample Placeholder",
     isSamplePlaceholder: true,

@@ -1,4 +1,4 @@
-# UI/UX Design & Accessibility Guidelines — Srinivasa Jewellery & Works
+# UI/UX Design & Accessibility Guidelines — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-DES-001`..`006`, `REQ-NAV-003`..`004`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 7–8, 10, 14–15, 23

@@ -1,9 +1,9 @@
-# Srinivasa Jewellery & Works
+# Srinivas Jewellery & Works
 
-A premium, bilingual (English & Telugu), catalogue-based jewellery discovery and WhatsApp enquiry platform for **Srinivasa Jewellery & Works** (Wanaparthy, Telangana, India), developed by **AutomateZero** using Google Antigravity.
+A premium, bilingual (English & Telugu), catalogue-based jewellery discovery and WhatsApp enquiry platform for **Srinivas Jewellery & Works** (Wanaparthy, Telangana, India), developed by **AutomateZero** using Google Antigravity.
 
-> **Project Status:** Phase 2 — Frontend Development & Quality Remediation Complete (Pending Phase 3 Approval; all 28 bilingual routes, 16 homepage sections, 19 Vitest unit tests, 14 Playwright + `axe-core` E2E tests, and 3-pass median Lighthouse performance targets verified; pre-production `noindex` enabled by default).
-> **Authoritative Sources:** [AGENTS.md](./AGENTS.md) and [docs/source-requirements.md](./docs/source-requirements.md).
+> **Project Status:** Phase 2 — Frontend Development, Quality Remediation & Business Alignment Complete (Pending Phase 3 Approval; all 28 bilingual routes, 16 homepage sections, 19 Vitest unit tests, 14 Playwright + `axe-core` E2E tests, and 3-pass median Lighthouse performance targets verified; pre-production `noindex` enabled by default).
+> **Authoritative Sources:** [AGENTS.md](./AGENTS.md), [docs/source-requirements.md](./docs/source-requirements.md), and [docs/owner-decisions.md](./docs/owner-decisions.md).
 
 ---
 
@@ -56,7 +56,8 @@ srinivasa-jewellery/
 ├── supabase/                  # SQL migrations and seed data (Phase 3)
 ├── scripts/                   # Importer, backup, and seed scripts (Phases 3–5)
 ├── tests/                     # Unit, integration, E2E, and k6 load tests (Phases 1–6)
-├── public/                    # Static assets (Phase 1+)
+├── assets/brand-originals/    # Non-public archive of owner-uploaded original JPGs
+├── public/                    # Static optimized assets (Phase 1+)
 ├── docs/                      # Complete Phase 0 technical documentation
 ├── prompts/                   # Phase-specific Antigravity execution prompts (01–07)
 └── .github/workflows/         # CI/CD pipelines (Phase 7)
@@ -68,6 +69,7 @@ srinivasa-jewellery/
 
 ### Core Specifications & Design
 - [docs/source-requirements.md](./docs/source-requirements.md) — Consolidated business requirements source of truth.
+- [docs/owner-decisions.md](./docs/owner-decisions.md) — Binding owner-confirmed brand identity (`Srinivas Jewellery & Works`) and BIS Hallmark / `22K (916) Gold` amendments.
 - [docs/project-requirements.md](./docs/project-requirements.md) — Requirement IDs (`REQ-*`), traceability matrix, confirmed vs. proposed vs. unresolved items, and out-of-scope registry.
 - [docs/feature-specification.md](./docs/feature-specification.md) — Detailed functional specs for all public features, routes, filters, PDP, WhatsApp, wishlist, metal rates, and i18n.
 - [docs/ui-ux-guidelines.md](./docs/ui-ux-guidelines.md) — Mixed dark cinematic & ivory design system, typography, animations, responsiveness, and WCAG 2.2 AA accessibility.

@@ -20,7 +20,7 @@ test.describe("Navigation, Mega Menu & Language Switching", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/en");
+    await page.goto("/en", { waitUntil: "networkidle" });
 
     const trigger = page.getByRole("button", { name: "Jewellery" });
     await trigger.click();

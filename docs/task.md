@@ -1,4 +1,4 @@
-# Master Project Task Tracker — Srinivasa Jewellery & Works
+# Master Project Task Tracker — Srinivas Jewellery & Works
 
 **Rule:** Update checkboxes as tasks are verified. Do not mark testing or production-readiness items complete without command/test output evidence.
 
@@ -36,8 +36,9 @@
 - [x] Implement `localStorage` wishlist (`sjw_wishlist_v1`) & `/[locale]/wishlist` with unavailable-item reconciliation
 - [x] Implement `/[locale]/about`, `/[locale]/services`, `/[locale]/contact`, `/[locale]/privacy-policy`, `/[locale]/terms`
 - [x] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), `Vitest` (`19/19`), `Playwright` (`14/14`), and `axe-core` WCAG 2.2 AA (`0` critical/serious)
-- [x] Complete Phase 2 Quality Audit Remediation (SSR catalogue `CLS = 0`, Server Component `HomepageSections` + `PromoShowcase` island, WebP brand emblem compression `1,441.4 KB -> 35.4 KB`, `metadataBase` & `robots.ts` pre-production `noindex` guard, header wrapping & heading order fixes, PDP video/sample-data badges, unverified BIS/91.6 claim removal, 3-pass median Lighthouse mobile Perf `97–98` / desktop `100` / LCP `0.3s–1.9s`)
-- [ ] Obtain user approval to begin Phase 3 (unresolved owner inputs: official English brand spelling `Srinivas` vs `Srinivasa`, verified BIS Hallmark / 91.6 KDM certification, verified reviews, Google Maps embed coordinates, confirmed WhatsApp/Phone numbers)
+- [x] Complete Phase 2 Quality Audit Remediation (SSR catalogue `CLS = 0`, Server Component `HomepageSections` + `PromoShowcase` island, WebP brand emblem compression `1,441.4 KB -> 35.4 KB`, `metadataBase` & `robots.ts` pre-production `noindex` guard, header wrapping & heading order fixes, PDP video/sample-data badges, 3-pass median Lighthouse mobile Perf `97–98` / desktop `100` / LCP `0.271s–1.918s`)
+- [x] Complete Phase 2 Final Business Alignment & Closure (`Srinivas Jewellery & Works` official English spelling across app/metadata/WhatsApp/docs, `docs/owner-decisions.md` created & linked across specs and Phase 3–7 prompts, owner-verified BIS Hallmark & `22K (916) Gold` applied strictly where applicable, original brand JPGs preserved in non-public `assets/brand-originals/`, `@types/node` aligned to `^24.19.5` for Node `v24.16.0`)
+- [ ] Obtain user approval to begin Phase 3 (remaining owner inputs before launch: live 100–500 inventory & media, verified customer reviews & Google Review URL, confirmed public WhatsApp/Phone numbers & exact Google Maps showroom coordinates)
 
 ## Phase 3 — Backend Development (`prompts/03-backend.md`)
 - [ ] Configure Supabase client (`@supabase/ssr` / `@supabase/supabase-js`)

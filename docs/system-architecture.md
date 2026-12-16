@@ -1,4 +1,4 @@
-# System Architecture — Srinivasa Jewellery & Works
+# System Architecture — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-BUS-001`..`005`, `REQ-SEC-001`, `REQ-PRF-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 25–26, 36
@@ -7,7 +7,7 @@
 
 ## 1. Architectural Style (`[CONFIRMED]`)
 
-Srinivasa Jewellery & Works uses a **modular monolithic Next.js App Router architecture** hosted on Vercel, backed by Supabase (PostgreSQL + Auth) and Cloudinary (Media Storage & CDN).
+Srinivas Jewellery & Works uses a **modular monolithic Next.js App Router architecture** hosted on Vercel, backed by Supabase (PostgreSQL + Auth) and Cloudinary (Media Storage & CDN).
 
 **Explicit Anti-Bloat Constraints:**
 - Do **not** introduce Express, Django, separate REST microservices, Kubernetes, Redis, or dedicated VPS infrastructure unless a verified performance/scaling bottleneck later demonstrates necessity.

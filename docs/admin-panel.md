@@ -1,4 +1,4 @@
-# Admin Panel Specification — Srinivasa Jewellery & Works
+# Admin Panel Specification — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-ADM-001`..`002`, `REQ-MET-001`, `REQ-IMP-001`..`002`, `REQ-REV-001`, `REQ-SEC-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 18–22, 24, 29

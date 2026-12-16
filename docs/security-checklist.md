@@ -1,4 +1,4 @@
-# Security Checklist & Threat Controls — Srinivasa Jewellery & Works
+# Security Checklist & Threat Controls — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-SEC-001`, `REQ-IMP-002`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 21, 29, 38

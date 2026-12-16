@@ -1,5 +1,5 @@
 /**
- * Builds properly URL-encoded WhatsApp (wa.me) deep links for Srinivasa Jewellery & Works.
+ * Builds properly URL-encoded WhatsApp (wa.me) deep links for Srinivas Jewellery & Works.
  * Tracks enquiry intent only; never exposes product prices.
  */
 
@@ -47,13 +47,13 @@ export function buildGeneralWhatsAppUrl(
   const phone = normalizeWhatsAppNumber(whatsappNumber);
   const message =
     customMessage ??
-    "Hello, I would like to enquire about jewellery at Srinivasa Jewellery & Works, Wanaparthy.";
+    "Hello, I would like to enquire about jewellery at Srinivas Jewellery & Works, Wanaparthy.";
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildCustomRepairWhatsAppUrl(whatsappNumber: string): string {
   return buildGeneralWhatsAppUrl(
     whatsappNumber,
-    "Hello, I would like to enquire about custom jewellery design or jewellery repair services at Srinivasa Jewellery & Works, Wanaparthy.",
+    "Hello, I would like to enquire about custom jewellery design or jewellery repair services at Srinivas Jewellery & Works, Wanaparthy.",
   );
 }

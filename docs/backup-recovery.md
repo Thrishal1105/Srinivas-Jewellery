@@ -1,4 +1,4 @@
-# Backup & Disaster Recovery Plan — Srinivasa Jewellery & Works
+# Backup & Disaster Recovery Plan — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-BKP-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Section 34

@@ -1,4 +1,4 @@
-# Deployment Guide — Srinivasa Jewellery & Works
+# Deployment Guide — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-DEP-001`, `REQ-ANA-001`, `REQ-SEO-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Sections 35, 37, 39, 45
@@ -47,7 +47,7 @@ Create `.env.example` in Phase 1 with **placeholders only** (never commit real s
 ## 3. Environment Separation & Hosting Compliance
 
 - **Development & Staging:** May use free tiers (Vercel Preview/Dev, Supabase Free, Cloudinary Free, Sentry Free) within quota limits.
-- **Production Commercial Rule:** **Vercel Hobby MUST NOT be used** for the live commercial Srinivasa Jewellery & Works website. Production must run on a commercial-eligible Vercel Pro (or equivalent commercial Next.js host) plan paired with appropriately sized Supabase & Cloudinary plans verified after Phase 6 load testing.
+- **Production Commercial Rule:** **Vercel Hobby MUST NOT be used** for the live commercial Srinivas Jewellery & Works website. Production must run on a commercial-eligible Vercel Pro (or equivalent commercial Next.js host) plan paired with appropriately sized Supabase & Cloudinary plans verified after Phase 6 load testing.
 
 ---
 

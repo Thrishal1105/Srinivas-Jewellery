@@ -1,4 +1,4 @@
-# API Specification — Srinivasa Jewellery & Works
+# API Specification — Srinivas Jewellery & Works
 
 **Requirement Coverage:** `REQ-SRC-001`..`004`, `REQ-ADM-001`..`002`, `REQ-MET-001`, `REQ-I18N-002`, `REQ-IMP-001`..`002`, `REQ-MED-001`, `REQ-SEC-001`  
 **Source:** [docs/source-requirements.md](./source-requirements.md) Section 28
