@@ -14,7 +14,8 @@ import {
   SAMPLE_PRODUCTS,
 } from "./sample-data";
 
-export const DEFAULT_PHASE2_PAGE_SIZE = 12;
+export const DEFAULT_CATALOGUE_PAGE_SIZE = 24;
+export const DEFAULT_PHASE2_PAGE_SIZE = DEFAULT_CATALOGUE_PAGE_SIZE;
 
 export function getLocalizedValue(
   text: LocalizedText,

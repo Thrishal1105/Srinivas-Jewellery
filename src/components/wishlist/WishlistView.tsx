@@ -1,19 +1,105 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Heart, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { getProductsByIds } from "@/features/catalogue/query";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/products/ProductCard";
+import type { ProductItem } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function chunkArray<T>(arr: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) {
+    out.push(arr.slice(i, i + size));
+  }
+  return out;
+}
 
 export function WishlistView({ locale }: { locale: AppLocale }) {
   const tWish = useTranslations("wishlist");
   const { items, hydrated, removeItem, clearAll } = useWishlist();
+  const [found, setFound] = useState<ProductItem[]>([]);
+  const [missingIds, setMissingIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  if (!hydrated) {
+  useEffect(() => {
+    if (!hydrated || items.length === 0) return;
+
+    let cancelled = false;
+
+    const loadWishlistProducts = async () => {
+      setLoading(true);
+      try {
+        const uuidEntries = items.filter((e) => UUID_REGEX.test(e.productId));
+        const nonUuidEntries = items.filter((e) => !UUID_REGEX.test(e.productId));
+
+        const resolvedFound: ProductItem[] = [];
+        const resolvedMissing: string[] = [];
+
+        // Batch valid UUIDs in chunks of up to 50 per API contract
+        for (const chunk of chunkArray(uuidEntries, 50)) {
+          const idsParam = chunk.map((e) => e.productId).join(",");
+          const res = await fetch(
+            `/api/products?ids=${encodeURIComponent(idsParam)}&locale=${locale}`,
+          );
+          if (res.ok) {
+            const data = (await res.json()) as {
+              rawItems?: ProductItem[];
+              missingIds?: string[];
+            };
+            resolvedFound.push(...(data.rawItems ?? []));
+            resolvedMissing.push(...(data.missingIds ?? []));
+          } else {
+            resolvedMissing.push(...chunk.map((e) => e.productId));
+          }
+        }
+
+        // Support legacy offline dev-fixture IDs (e.g. prod-001) by slug API while treating unknown IDs as missing
+        for (const entry of nonUuidEntries) {
+          if (entry.productId.startsWith("prod-") && entry.slug) {
+            const res = await fetch(
+              `/api/products/${encodeURIComponent(entry.slug)}?locale=${locale}`,
+            );
+            if (res.ok) {
+              const data = (await res.json()) as { product?: ProductItem };
+              if (data.product) {
+                resolvedFound.push(data.product);
+                continue;
+              }
+            }
+          }
+          resolvedMissing.push(entry.productId);
+        }
+
+        if (!cancelled) {
+          setFound(resolvedFound);
+          setMissingIds(resolvedMissing);
+        }
+      } catch {
+        if (!cancelled) {
+          setFound([]);
+          setMissingIds(items.map((e) => e.productId));
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadWishlistProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, items, locale]);
+
+  if (!hydrated || loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="h-40 animate-pulse rounded-xl bg-white" />
@@ -21,8 +107,8 @@ export function WishlistView({ locale }: { locale: AppLocale }) {
     );
   }
 
-  const ids = items.map((entry) => entry.productId);
-  const { found, missingIds } = getProductsByIds(ids);
+  const displayedFound = items.length === 0 ? [] : found;
+  const displayedMissing = items.length === 0 ? [] : missingIds;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -61,17 +147,17 @@ export function WishlistView({ locale }: { locale: AppLocale }) {
         </div>
       ) : (
         <div className="mt-8 space-y-8">
-          {found.length > 0 && (
+          {displayedFound.length > 0 && (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {found.map((product) => (
+              {displayedFound.map((product) => (
                 <ProductCard key={product.id} product={product} locale={locale} />
               ))}
             </div>
           )}
 
-          {missingIds.length > 0 && (
+          {displayedMissing.length > 0 && (
             <div className="space-y-3">
-              {missingIds.map((missingId) => (
+              {displayedMissing.map((missingId) => (
                 <div
                   key={missingId}
                   data-testid="wishlist-unavailable-item"

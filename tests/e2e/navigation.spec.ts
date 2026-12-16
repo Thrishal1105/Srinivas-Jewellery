@@ -36,7 +36,8 @@ test.describe("Navigation, Mega Menu & Language Switching", () => {
     page,
   }) => {
     await page.goto("/admin");
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).not.toHaveURL(/\/(en|te)\/admin/);
+    await expect(page).toHaveURL(/\/admin(\/login)?$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
     const apiRes = await page.request.get("/api/nonexistent-phase2-probe");

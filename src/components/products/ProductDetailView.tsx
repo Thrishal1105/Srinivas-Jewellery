@@ -13,27 +13,30 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import {
-  getCategoryBySlug,
-  getLocalizedValue,
-  getMaterialBySlug,
-} from "@/features/catalogue/query";
-import { SITE_SETTINGS } from "@/features/catalogue/sample-data";
+import { getLocalizedValue } from "@/features/catalogue/query";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
-import type { ProductItem } from "@/types/catalogue";
+import type { CategoryItem, MaterialItem, ProductItem } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
 
 export function ProductDetailView({
   product,
   relatedProducts,
   locale,
+  material,
+  category,
+  whatsappNumber,
+  isPreview = false,
 }: {
   product: ProductItem;
   relatedProducts: ProductItem[];
   locale: AppLocale;
+  material?: MaterialItem;
+  category?: CategoryItem;
+  whatsappNumber: string;
+  isPreview?: boolean;
 }) {
   const tCat = useTranslations("catalogue");
   const tPdp = useTranslations("pdp");
@@ -58,9 +61,6 @@ export function ProductDetailView({
     locale === "te" &&
     (!product.isTranslationApproved || titleResult.isFallback || descResult.isFallback);
 
-  const material = getMaterialBySlug(product.materialSlug);
-  const category = getCategoryBySlug(product.categorySlug);
-
   const siteOrigin =
     typeof window !== "undefined"
       ? window.location.origin
@@ -68,7 +68,7 @@ export function ProductDetailView({
   const canonicalUrl = `${siteOrigin}/${locale}/product/${product.slug}`;
 
   const whatsappHref = buildProductWhatsAppUrl({
-    whatsappNumber: SITE_SETTINGS.whatsappNumber,
+    whatsappNumber,
     productTitle: titleResult.value,
     sku: product.sku,
     productUrl: canonicalUrl,
@@ -153,6 +153,20 @@ export function ProductDetailView({
           </li>
         </ol>
       </nav>
+
+      {isPreview && (
+        <div
+          data-testid="admin-preview-banner"
+          className="mb-6 flex items-center gap-3 rounded-xl border border-[#722F37]/40 bg-[#722F37]/10 px-4 py-3 text-sm text-[#722F37]"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {locale === "te"
+              ? "అడ్మిన్ ప్రివ్యూ మోడ్ (పబ్లిక్‌గా ప్రచురించబడలేదు • noindex)."
+              : "Owner Preview Mode — This draft/archived item is uncached and marked noindex."}
+          </span>
+        </div>
+      )}
 
       {showFallbackNotice && (
         <div

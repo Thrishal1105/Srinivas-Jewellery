@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import { getPublicRobotsMeta, getSiteUrl } from "@/lib/seo";
+import { getNavigationDataService } from "@/server/services/content-service";
 import type { AppLocale } from "@/types/locale";
 import "../globals.css";
 
@@ -58,7 +59,11 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const typedLocale = locale as AppLocale;
+  const [messages, navData] = await Promise.all([
+    getMessages(),
+    getNavigationDataService(),
+  ]);
 
   return (
     <html
@@ -69,10 +74,20 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <MotionProvider>
             <div className="flex min-h-screen flex-col">
-              <SiteHeader locale={locale as AppLocale} />
+              <SiteHeader
+                locale={typedLocale}
+                materials={navData.materials}
+                categories={navData.categories}
+                collections={navData.collections}
+                siteSettings={navData.siteSettings}
+              />
               <div className="flex-1">{children}</div>
-              <SiteFooter locale={locale as AppLocale} />
-              <FloatingWhatsApp />
+              <SiteFooter
+                locale={typedLocale}
+                categories={navData.categories}
+                siteSettings={navData.siteSettings}
+              />
+              <FloatingWhatsApp whatsappNumber={navData.siteSettings.whatsappNumber} />
             </div>
           </MotionProvider>
         </NextIntlClientProvider>

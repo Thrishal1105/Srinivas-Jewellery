@@ -4,11 +4,16 @@ import teMessages from "@/messages/te.json";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/types/locale";
 import { routing } from "@/i18n/routing";
 
+import { NextRequest } from "next/server";
+
+const { mockIntlHandler } = vi.hoisted(() => ({
+  mockIntlHandler: vi.fn(() => null),
+}));
 vi.mock("next-intl/middleware", () => ({
-  default: () => () => null,
+  default: () => mockIntlHandler,
 }));
 
-import { config as proxyConfig } from "@/proxy";
+import { config as proxyConfig, proxy } from "@/proxy";
 
 function collectLeafKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([key, value]) => {
@@ -30,12 +35,16 @@ describe("i18n configuration", () => {
     expect(routing.localeDetection).toBe(false);
   });
 
-  it("excludes /admin and /api from the locale routing proxy matcher", () => {
+  it("excludes /api from proxy matcher and bypasses next-intl locale rewriting for /admin", async () => {
     const matcherPattern = Array.isArray(proxyConfig.matcher)
       ? proxyConfig.matcher[0]
       : proxyConfig.matcher;
-    expect(matcherPattern).toContain("admin");
     expect(matcherPattern).toContain("api");
+
+    mockIntlHandler.mockClear();
+    const res = await proxy(new NextRequest("http://localhost:3000/admin"));
+    expect(mockIntlHandler).not.toHaveBeenCalled();
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
   });
 
   it("keeps identical message keys between en.json and te.json", () => {

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
-import { SITE_SETTINGS } from "@/features/catalogue/sample-data";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
+import { getSiteSettingsService } from "@/server/services/content-service";
 import { Button } from "@/components/ui/button";
 
 export async function generateMetadata({
@@ -33,8 +33,9 @@ export default async function ContactPage({
   const tBrand = await getTranslations({ locale, namespace: "brand" });
   const tFooter = await getTranslations({ locale, namespace: "footer" });
   const tHome = await getTranslations({ locale, namespace: "home" });
+  const siteSettings = await getSiteSettingsService();
 
-  const waUrl = buildGeneralWhatsAppUrl(SITE_SETTINGS.whatsappNumber);
+  const waUrl = buildGeneralWhatsAppUrl(siteSettings.whatsappNumber);
 
   return (
     <main>
@@ -66,7 +67,7 @@ export default async function ContactPage({
             <li className="flex items-center gap-3">
               <Phone className="h-5 w-5 shrink-0 text-[#722F37]" aria-hidden="true" />
               <span>
-                {tFooter("phoneLabel")}: {SITE_SETTINGS.phoneDisplay}
+                {tFooter("phoneLabel")}: {siteSettings.phoneDisplay}
               </span>
             </li>
             <li className="flex items-center gap-3">
@@ -88,7 +89,7 @@ export default async function ContactPage({
             </Button>
             <Button asChild variant="outlineDark">
               <a
-                href={SITE_SETTINGS.googleMapsUrl}
+                href={siteSettings.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >

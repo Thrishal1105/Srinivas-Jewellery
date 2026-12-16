@@ -1,13 +1,18 @@
 import { getTranslations } from "next-intl/server";
-import { SAMPLE_METAL_RATES } from "@/features/catalogue/sample-data";
+import { getLatestMetalRatesService } from "@/server/services/content-service";
 import type { AppLocale } from "@/types/locale";
 
 export async function AnnouncementBar({ locale }: { locale: AppLocale }) {
   const t = await getTranslations({ locale, namespace: "announcement" });
+  const rates = await getLatestMetalRatesService();
 
-  const gold22k = SAMPLE_METAL_RATES.find((r) => r.metalType === "gold_22k");
-  const gold24k = SAMPLE_METAL_RATES.find((r) => r.metalType === "gold_24k");
-  const silver = SAMPLE_METAL_RATES.find((r) => r.metalType === "silver");
+  const gold22k = rates.find((r) => r.metalType === "gold_22k");
+  const gold24k = rates.find((r) => r.metalType === "gold_24k");
+  const silver = rates.find((r) => r.metalType === "silver");
+
+  if (!gold22k && !gold24k && !silver) {
+    return null;
+  }
 
   const updatedDate = gold22k
     ? new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {

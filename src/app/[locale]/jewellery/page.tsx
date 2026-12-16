@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogueExplorer } from "@/components/products/CatalogueExplorer";
 import { parseCatalogueSearchParams } from "@/features/catalogue/search-params";
 import { getPublicRobotsMeta } from "@/lib/seo";
+import { loadCatalogueListingData } from "@/server/services/listing-loader";
 import type { AppLocale } from "@/types/locale";
 
 export async function generateMetadata({
@@ -32,8 +33,13 @@ export default async function AllJewelleryPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const typedLocale = locale as AppLocale;
   const t = await getTranslations({ locale, namespace: "catalogue" });
   const parsedSearch = parseCatalogueSearchParams(await searchParams);
+  const { initialResult, facets } = await loadCatalogueListingData({
+    locale: typedLocale,
+    searchParams: parsedSearch,
+  });
 
   return (
     <main>
@@ -50,8 +56,10 @@ export default async function AllJewelleryPage({
 
       <CatalogueExplorer
         key={JSON.stringify(parsedSearch)}
-        locale={locale as AppLocale}
+        locale={typedLocale}
         initialSearchParams={parsedSearch}
+        initialResult={initialResult}
+        facets={facets}
       />
     </main>
   );

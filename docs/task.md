@@ -38,18 +38,19 @@
 - [x] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), `Vitest` (`19/19`), `Playwright` (`14/14`), and `axe-core` WCAG 2.2 AA (`0` critical/serious)
 - [x] Complete Phase 2 Quality Audit Remediation (SSR catalogue `CLS = 0`, Server Component `HomepageSections` + `PromoShowcase` island, WebP brand emblem compression `1,441.4 KB -> 35.4 KB`, `metadataBase` & `robots.ts` pre-production `noindex` guard, header wrapping & heading order fixes, PDP video/sample-data badges, 3-pass median Lighthouse mobile Perf `97–98` / desktop `100` / LCP `0.271s–1.918s`)
 - [x] Complete Phase 2 Final Business Alignment & Closure (`Srinivas Jewellery & Works` official English spelling across app/metadata/WhatsApp/docs, `docs/owner-decisions.md` created & linked across specs and Phase 3–7 prompts, owner-verified BIS Hallmark & `22K (916) Gold` applied strictly where applicable, original brand JPGs preserved in non-public `assets/brand-originals/`, `@types/node` aligned to `^24.19.5` for Node `v24.16.0`)
-- [ ] Obtain user approval to begin Phase 3 (remaining owner inputs before launch: live 100–500 inventory & media, verified customer reviews & Google Review URL, confirmed public WhatsApp/Phone numbers & exact Google Maps showroom coordinates)
+- [x] Obtain user approval to begin Phase 3 (remaining owner inputs before launch: live 100–500 inventory & media, verified customer reviews & Google Review URL, confirmed public WhatsApp/Phone numbers & exact Google Maps showroom coordinates)
 
 ## Phase 3 — Backend Development (`prompts/03-backend.md`)
-- [ ] Configure Supabase client (`@supabase/ssr` / `@supabase/supabase-js`)
-- [ ] Create versioned SQL migrations for 21 core tables + `slug_redirects`, constraints, triggers (max 5 images + 1 video), and indexes
-- [ ] Implement PostgreSQL RLS policies (`is_verified_owner()`) & disable public admin signup
-- [ ] Implement single-owner Supabase Auth + TOTP MFA enforcement (`aal2`)
-- [ ] Implement `src/server/repositories/*`, `src/server/services/*`, and Zod validation schemas
-- [ ] Implement public & admin Route Handlers (`/api/products`, `/api/search`, `/api/categories`, `/api/collections`, `/api/metal-rates`, `/api/admin/*`)
-- [ ] Implement Next.js `unstable_cache` / `revalidateTag` targeted cache invalidation
-- [ ] Replace frontend sample data with live DB queries & verify HTTP 404/301 handling
-- [ ] Run Vitest unit/integration tests, lint, typecheck, and build
+- [x] Configure Supabase client (`@supabase/ssr`, `@supabase/supabase-js`, `server-only`) with offline/pre-migration dev-fixture fallback
+- [x] Create versioned SQL migrations (`0001`–`0006`) for 21 core tables + `slug_redirects`, constraints, triggers (max 5 images + 1 video, `updated_at`), and indexes, plus `supabase/rollbacks/rollback_all.sql`, `supabase/seed.sql`, and `supabase/seed.dev.sql`
+- [x] Author PostgreSQL RLS policies (`is_verified_owner()`), `WITH (security_invoker = true)` public views, column-level `GRANT` restrictions, and single-owner `profiles` partial unique index (pending live execution in Supabase SQL Editor)
+- [x] Implement single-owner Supabase Auth (`is_owner`), TOTP MFA enforcement (`aal2`), CSRF origin checks, `/admin/login`, `/admin/mfa-verify`, `/admin/forgot-password`, and `src/proxy.ts` route protection (pending live Supabase owner + MFA provisioning)
+- [x] Implement `src/server/repositories/*`, `src/server/services/*`, `src/server/mappers/public-product-dto.ts`, and Zod validation schemas (`src/lib/validation/*`)
+- [x] Implement public & admin Route Handlers (`/api/products`, `/api/products/[slug]`, `/api/search`, `/api/categories`, `/api/collections`, `/api/metal-rates`, `/api/admin/*`)
+- [x] Implement Next.js `unstable_cache` / `revalidateTag` targeted cache invalidation (`src/server/cache.ts`)
+- [x] Replace frontend sample data wiring with live DB repository/service queries, `slug_redirects` `301` (`permanentRedirect`), preview `?preview=1` `aal2` gate (`404` for unauthorized), JSON-LD, and `src/app/sitemap.ts`
+- [x] Run ESLint, TypeScript checks, Vitest unit/integration tests (`34/34`), Playwright + `axe-core` E2E (`14/14`), production build (`99/99` paths), and `npm audit` (`0` vulnerabilities)
+- [ ] Apply `supabase/migrations/0001`–`0006.sql`, `supabase/seed.sql`, and `supabase/seed.dev.sql` to dev Supabase, disable public signups, enroll owner TOTP MFA, and verify live `anon`/owner RLS
 - [ ] Obtain user approval to begin Phase 4
 
 ## Phase 4 — Admin Panel (`prompts/04-admin-panel.md`)

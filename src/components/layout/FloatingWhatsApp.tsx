@@ -2,12 +2,15 @@
 
 import { MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { SITE_SETTINGS } from "@/features/catalogue/sample-data";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 
-export function FloatingWhatsApp() {
+export function FloatingWhatsApp({
+  whatsappNumber,
+}: {
+  whatsappNumber: string;
+}) {
   const t = useTranslations("common");
-  const href = buildGeneralWhatsAppUrl(SITE_SETTINGS.whatsappNumber);
+  const href = buildGeneralWhatsAppUrl(whatsappNumber);
 
   return (
     <a

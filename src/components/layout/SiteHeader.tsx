@@ -13,12 +13,29 @@ import {
   X,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { CATEGORIES, COLLECTIONS, MATERIALS, SITE_SETTINGS } from "@/features/catalogue/sample-data";
 import { getLocalizedValue } from "@/features/catalogue/query";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
+import type {
+  CategoryItem,
+  CollectionItem,
+  MaterialItem,
+  SiteSettings,
+} from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
 
-export function SiteHeader({ locale }: { locale: AppLocale }) {
+export function SiteHeader({
+  locale,
+  materials,
+  categories,
+  collections,
+  siteSettings,
+}: {
+  locale: AppLocale;
+  materials: MaterialItem[];
+  categories: CategoryItem[];
+  collections: CollectionItem[];
+  siteSettings: SiteSettings;
+}) {
   const tNav = useTranslations("nav");
   const tBrand = useTranslations("brand");
   const pathname = usePathname();
@@ -93,7 +110,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
             className="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
           >
             <Image
-              src={SITE_SETTINGS.logoUrl}
+              src={siteSettings.logoUrl}
               alt={tBrand("name")}
               width={44}
               height={44}
@@ -260,7 +277,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                       {tNav("byMaterial")}
                     </p>
                     <ul className="mt-3 space-y-1.5">
-                      {MATERIALS.map((mat) => (
+                      {materials.map((mat) => (
                         <li key={mat.id}>
                           <Link
                             href={`/jewellery/${mat.slug}`}
@@ -289,7 +306,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                       {tNav("byCategory")}
                     </p>
                     <div className="mt-3 grid grid-cols-3 gap-2.5">
-                      {CATEGORIES.slice(0, 9).map((cat) => (
+                      {categories.slice(0, 9).map((cat) => (
                         <Link
                           key={cat.id}
                           href={`/category/${cat.slug}`}
@@ -317,7 +334,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                       {tNav("byCollection")}
                     </p>
                     <ul className="mt-3 space-y-1.5">
-                      {COLLECTIONS.map((col) => (
+                      {collections.map((col) => (
                         <li key={col.id}>
                           <Link
                             href={`/collections/${col.slug}`}
@@ -438,7 +455,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                 </button>
                 {mobileCatOpen && (
                   <div className="mt-1 space-y-1 pl-4">
-                    {MATERIALS.map((mat) => (
+                    {materials.map((mat) => (
                       <Link
                         key={mat.id}
                         href={`/jewellery/${mat.slug}`}
@@ -448,7 +465,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                         {getLocalizedValue(mat.name, locale).value}
                       </Link>
                     ))}
-                    {CATEGORIES.map((cat) => (
+                    {categories.map((cat) => (
                       <Link
                         key={cat.id}
                         href={`/category/${cat.slug}`}

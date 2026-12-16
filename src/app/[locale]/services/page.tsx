@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hammer, MessageCircle, ShieldCheck, Sparkles, Wrench } from "lucide-react";
-import { SITE_SETTINGS } from "@/features/catalogue/sample-data";
 import { buildCustomRepairWhatsAppUrl } from "@/lib/whatsapp";
+import { getSiteSettingsService } from "@/server/services/content-service";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/types/locale";
 
@@ -33,8 +33,9 @@ export default async function ServicesPage({
   const typedLocale = locale as AppLocale;
   const tPages = await getTranslations({ locale, namespace: "pages" });
   const tHome = await getTranslations({ locale, namespace: "home" });
+  const siteSettings = await getSiteSettingsService();
 
-  const customWa = buildCustomRepairWhatsAppUrl(SITE_SETTINGS.whatsappNumber);
+  const customWa = buildCustomRepairWhatsAppUrl(siteSettings.whatsappNumber);
 
   const serviceCards =
     typedLocale === "te"

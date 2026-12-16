@@ -1,13 +1,110 @@
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { isSupabaseConfigured } from "./lib/supabase/config";
 
 const handleI18nRouting = createMiddleware(routing);
 
-export function proxy(request: NextRequest) {
-  return handleI18nRouting(request);
+const ADMIN_PUBLIC_PATHS = new Set([
+  "/admin/login",
+  "/admin/forgot-password",
+  "/admin/mfa-verify",
+]);
+
+async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
+  const pathname = request.nextUrl.pathname;
+  const response = NextResponse.next({ request });
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Cache-Control", "no-store");
+
+  if (!isSupabaseConfigured()) {
+    // Allow placeholder/login view in offline test environments without Supabase keys
+    return response;
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim();
+
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          request.cookies.set(name, value);
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const isAuthPage = ADMIN_PUBLIC_PATHS.has(pathname);
+
+  if (!user) {
+    if (isAuthPage) {
+      return response;
+    }
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/admin/login";
+    return NextResponse.redirect(loginUrl);
+  }
+
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const isAal2 = aalData?.currentLevel === "aal2";
+
+  if (!isAal2) {
+    if (pathname === "/admin/mfa-verify") {
+      return response;
+    }
+    const mfaUrl = request.nextUrl.clone();
+    mfaUrl.pathname = "/admin/mfa-verify";
+    return NextResponse.redirect(mfaUrl);
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_owner")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile?.is_owner) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/admin/login";
+    loginUrl.searchParams.set("error", "forbidden");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isAuthPage) {
+    const adminUrl = request.nextUrl.clone();
+    adminUrl.pathname = "/admin";
+    adminUrl.search = "";
+    return NextResponse.redirect(adminUrl);
+  }
+
+  return response;
+}
+
+export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  if (pathname.startsWith("/admin")) {
+    return handleAdminRoute(request);
+  }
+
+  const res = handleI18nRouting(request);
+  if (request.nextUrl.searchParams.get("preview") === "1") {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    res.headers.set("Cache-Control", "no-store");
+  }
+  return res;
 }
 
 export const config = {
-  matcher: ["/((?!api|admin|_next|_vercel|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

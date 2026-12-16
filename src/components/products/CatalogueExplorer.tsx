@@ -1,28 +1,41 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
 import {
-  DEFAULT_PHASE2_PAGE_SIZE,
-  getFilterOptions,
+  DEFAULT_CATALOGUE_PAGE_SIZE,
   getLocalizedValue,
-  queryCatalogue,
+  type CatalogueQueryResult,
 } from "@/features/catalogue/query";
 import type { ParsedCatalogueSearchParams } from "@/features/catalogue/search-params";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
 import type {
   AvailabilityStatus,
-  CatalogueSortOption,
+  CategoryItem,
+  CollectionItem,
+  MaterialItem,
+  ProductItem,
 } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
+
+export interface CatalogueFacetsProp {
+  materials: MaterialItem[];
+  categories: CategoryItem[];
+  collections: CollectionItem[];
+  purities: string[];
+  occasions: string[];
+  availabilities: readonly AvailabilityStatus[];
+}
 
 interface CatalogueExplorerProps {
   locale: AppLocale;
   initialSearchParams: ParsedCatalogueSearchParams;
+  initialResult: CatalogueQueryResult;
+  facets: CatalogueFacetsProp;
   lockedMaterial?: string;
   lockedCategory?: string;
   lockedCollection?: string;
@@ -32,6 +45,8 @@ interface CatalogueExplorerProps {
 export function CatalogueExplorer({
   locale,
   initialSearchParams,
+  initialResult,
+  facets,
   lockedMaterial,
   lockedCategory,
   lockedCollection,
@@ -42,8 +57,6 @@ export function CatalogueExplorer({
   const tOcc = useTranslations("occasions");
   const router = useRouter();
   const pathname = usePathname();
-
-  const facets = useMemo(() => getFilterOptions(), []);
 
   const currentQuery = initialSearchParams.q;
   const currentMaterial = lockedMaterial ?? initialSearchParams.material;
@@ -57,8 +70,12 @@ export function CatalogueExplorer({
   const currentSort = initialSearchParams.sort;
 
   const [searchDraft, setSearchDraft] = useState(currentQuery);
-  const [visiblePages, setVisiblePages] = useState(1);
+  const [items, setItems] = useState<ProductItem[]>(initialResult.items);
+  const [total, setTotal] = useState(initialResult.total);
+  const [hasMore, setHasMore] = useState(initialResult.hasMore);
+  const [page, setPage] = useState(initialResult.page);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const buildQueryString = (updates: Record<string, string>) => {
@@ -86,7 +103,6 @@ export function CatalogueExplorer({
   };
 
   const updateUrlParam = (updates: Record<string, string>) => {
-    setVisiblePages(1);
     const qs = buildQueryString(updates);
     router.push(
       `/${locale}${pathname === "/" ? "" : pathname}${qs ? `?${qs}` : ""}`,
@@ -96,56 +112,60 @@ export function CatalogueExplorer({
 
   const clearAllFilters = () => {
     setSearchDraft("");
-    setVisiblePages(1);
     router.push(`/${locale}${pathname === "/" ? "" : pathname}`, {
       scroll: false,
     });
   };
 
-  const parsedWeightMin =
-    currentWeightMin !== "" ? Number(currentWeightMin) : undefined;
-  const parsedWeightMax =
-    currentWeightMax !== "" ? Number(currentWeightMax) : undefined;
-
-  const queryResult = useMemo(() => {
-    return queryCatalogue({
-      locale,
-      q: currentQuery,
-      material: currentMaterial || undefined,
-      category: currentCategory || undefined,
-      collection: currentCollection || undefined,
-      purity: currentPurity || undefined,
-      weightMin: parsedWeightMin,
-      weightMax: parsedWeightMax,
-      occasion: currentOccasion || undefined,
-      availability: (currentAvailability || undefined) as
-        | AvailabilityStatus
-        | undefined,
-      sort: currentSort as CatalogueSortOption,
-      page: 1,
-      limit: visiblePages * DEFAULT_PHASE2_PAGE_SIZE,
-    });
-  }, [
-    locale,
-    currentQuery,
-    currentMaterial,
-    currentCategory,
-    currentCollection,
-    currentPurity,
-    parsedWeightMin,
-    parsedWeightMax,
-    currentOccasion,
-    currentAvailability,
-    currentSort,
-    visiblePages,
-  ]);
-
-  const handleLoadMore = () => {
+  const handleLoadMore = async () => {
+    if (isLoadingMore || !hasMore) return;
     setIsLoadingMore(true);
-    window.setTimeout(() => {
-      setVisiblePages((prev) => prev + 1);
+    setLoadMoreError(false);
+
+    try {
+      const nextPage = page + 1;
+      const endpoint = currentQuery.trim() ? "/api/search" : "/api/products";
+      const sp = new URLSearchParams({
+        locale,
+        page: String(nextPage),
+        limit: String(DEFAULT_CATALOGUE_PAGE_SIZE),
+        sort: currentSort,
+      });
+      if (currentQuery.trim()) sp.set("q", currentQuery.trim());
+      if (currentMaterial) sp.set("material", currentMaterial);
+      if (currentCategory) sp.set("category", currentCategory);
+      if (currentCollection) sp.set("collection", currentCollection);
+      if (currentPurity) sp.set("purity", currentPurity);
+      if (currentWeightMin) sp.set("weightMin", currentWeightMin);
+      if (currentWeightMax) sp.set("weightMax", currentWeightMax);
+      if (currentOccasion) sp.set("occasion", currentOccasion);
+      if (currentAvailability) sp.set("availability", currentAvailability);
+
+      const res = await fetch(`${endpoint}?${sp.toString()}`);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as {
+        rawItems?: ProductItem[];
+        pagination?: { page: number; total: number; hasMore: boolean };
+      };
+
+      const nextItems = data.rawItems ?? [];
+      setItems((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const uniqueNew = nextItems.filter((p) => !seen.has(p.id));
+        return [...prev, ...uniqueNew];
+      });
+      setPage(data.pagination?.page ?? nextPage);
+      if (typeof data.pagination?.total === "number") {
+        setTotal(data.pagination.total);
+      }
+      setHasMore(Boolean(data.pagination?.hasMore));
+    } catch {
+      setLoadMoreError(true);
+    } finally {
       setIsLoadingMore(false);
-    }, 120);
+    }
   };
 
   const hasActiveFilters = Boolean(
@@ -428,13 +448,13 @@ export function CatalogueExplorer({
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-[#4A433D]" data-testid="results-count">
               {tCat("showingCount", {
-                shown: queryResult.items.length,
-                total: queryResult.total,
+                shown: items.length,
+                total,
               })}
             </p>
           </div>
 
-          {queryResult.items.length === 0 ? (
+          {items.length === 0 ? (
             <div className="rounded-2xl border border-[#E8E1D5] bg-white px-6 py-14 text-center">
               <h3 className="font-display text-xl font-semibold text-[#141210]">
                 {tCat("noResultsTitle")}
@@ -449,7 +469,7 @@ export function CatalogueExplorer({
           ) : (
             <>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                {queryResult.items.map((product, idx) => (
+                {items.map((product, idx) => (
                   <ProductCard
                     key={product.id}
                     product={product}
@@ -466,7 +486,16 @@ export function CatalogueExplorer({
                   ))}
               </div>
 
-              {queryResult.hasMore && (
+              {loadMoreError && (
+                <p
+                  role="alert"
+                  className="mt-4 text-center text-xs font-medium text-[#722F37]"
+                >
+                  Unable to load additional pieces right now. Please try again.
+                </p>
+              )}
+
+              {hasMore && (
                 <div className="mt-10 flex justify-center">
                   <Button
                     type="button"

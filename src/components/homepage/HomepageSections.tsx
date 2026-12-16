@@ -12,15 +12,20 @@ import {
   Wrench,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import {
-  CATEGORIES,
-  COLLECTIONS,
-  MATERIALS,
-  SAMPLE_PRODUCTS,
-  SAMPLE_REVIEWS,
-  SITE_SETTINGS,
-} from "@/features/catalogue/sample-data";
 import { getLocalizedValue } from "@/features/catalogue/query";
+import {
+  listCategories,
+  listCollections,
+  listMaterials,
+  queryCatalogueService,
+} from "@/server/services/catalogue-service";
+import {
+  getApprovedReviewsService,
+  getHomepageSectionsService,
+  getSiteSettingsService,
+} from "@/server/services/content-service";
+import { buildStoreJsonLd } from "@/lib/seo-schema";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   buildCustomRepairWhatsAppUrl,
   buildGeneralWhatsAppUrl,
@@ -36,15 +41,43 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
   const tBrand = await getTranslations({ locale, namespace: "brand" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  const newArrivals = SAMPLE_PRODUCTS.slice(0, 4);
-  const bestsellers = SAMPLE_PRODUCTS.filter((p) => p.isBestseller).slice(0, 4);
-  const featuredCollections = COLLECTIONS.filter((c) => c.isFeatured).slice(0, 4);
+  const [
+    materials,
+    categories,
+    collections,
+    newArrivalsRes,
+    bestsellersRes,
+    reviews,
+    siteSettings,
+    cmsSections,
+  ] = await Promise.all([
+    listMaterials(),
+    listCategories(),
+    listCollections(),
+    queryCatalogueService({ locale, sort: "newest", page: 1, limit: 4 }),
+    queryCatalogueService({ locale, sort: "featured", page: 1, limit: 4 }),
+    getApprovedReviewsService(),
+    getSiteSettingsService(),
+    getHomepageSectionsService(),
+  ]);
 
-  const generalWa = buildGeneralWhatsAppUrl(SITE_SETTINGS.whatsappNumber);
-  const customWa = buildCustomRepairWhatsAppUrl(SITE_SETTINGS.whatsappNumber);
+  const newArrivals = newArrivalsRes.items;
+  const bestsellers = bestsellersRes.items.filter((p) => p.isBestseller).length > 0
+    ? bestsellersRes.items.filter((p) => p.isBestseller).slice(0, 4)
+    : bestsellersRes.items.slice(0, 4);
+  const featuredCollections = collections.filter((c) => c.isFeatured).slice(0, 4);
+
+  const isSectionEnabled = (key: string) => {
+    if (cmsSections.length === 0) return true;
+    return cmsSections.some((s) => s.section_key === key && s.is_enabled);
+  };
+
+  const generalWa = buildGeneralWhatsAppUrl(siteSettings.whatsappNumber);
+  const customWa = buildCustomRepairWhatsAppUrl(siteSettings.whatsappNumber);
 
   return (
     <main>
+      <JsonLd data={buildStoreJsonLd(siteSettings, locale)} />
       {/* Section 3: Dark Cinematic Hero */}
       <section className="relative overflow-hidden bg-[#141210] text-[#FAF7F0]">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
@@ -81,7 +114,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
           <div className="flex justify-center lg:col-span-5">
             <div className="relative flex flex-col items-center rounded-3xl border border-[#C5A059]/45 bg-gradient-to-b from-[#2A1115] to-[#141210] p-6 text-center shadow-2xl sm:p-8">
               <Image
-                src={SITE_SETTINGS.logoUrl}
+                src={siteSettings.logoUrl}
                 alt={tBrand("name")}
                 width={260}
                 height={260}
@@ -122,7 +155,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
           </div>
 
           <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {MATERIALS.map((mat) => (
+            {materials.map((mat) => (
               <Link
                 key={mat.id}
                 href={`/jewellery/${mat.slug}`}
@@ -158,7 +191,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
             </p>
 
             <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {CATEGORIES.slice(0, 12).map((cat) => (
+              {categories.slice(0, 12).map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/category/${cat.slug}`}
@@ -313,7 +346,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
         <div className="grid items-center gap-8 rounded-2xl border border-[#E8E1D5] bg-white p-6 sm:p-10 lg:grid-cols-12">
           <div className="flex justify-center lg:col-span-4">
             <Image
-              src={SITE_SETTINGS.logoUrl}
+              src={siteSettings.logoUrl}
               alt={tBrand("name")}
               width={220}
               height={220}
@@ -372,7 +405,8 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
         </div>
       </section>
 
-      {/* Section 13: Genuine Customer Reviews (Sample Placeholders in Phase 2) */}
+      {/* Section 13: Genuine Customer Reviews (Sample Placeholders when unverified) */}
+      {isSectionEnabled("reviews") && (
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -385,7 +419,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
           </div>
           <Button asChild variant="outlineDark">
             <a
-              href={SITE_SETTINGS.googleBusinessProfileUrl}
+              href={siteSettings.googleBusinessProfileUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -395,7 +429,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
         </div>
 
         <div className="mt-7 grid gap-5 md:grid-cols-3">
-          {SAMPLE_REVIEWS.map((review) => (
+          {reviews.map((review) => (
             <article
               key={review.id}
               className="flex flex-col justify-between rounded-xl border border-[#E8E1D5] bg-white p-5"
@@ -422,6 +456,7 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Section 14: Store Location & Google Maps */}
       <section className="border-t border-[#E8E1D5] bg-white px-4 py-14 sm:px-6 lg:px-8">
@@ -440,12 +475,12 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
               </p>
               <p className="pl-6 text-[#4A433D]">{tBrand("hours")}</p>
               <p className="pl-6 text-[#4A433D]">
-                Phone: {SITE_SETTINGS.phoneDisplay} | WhatsApp: +91 96038 42224
+                Phone: {siteSettings.phoneDisplay} | WhatsApp: +91 96038 42224
               </p>
             </div>
             <Button asChild variant="maroon" className="mt-6">
               <a
-                href={SITE_SETTINGS.googleMapsUrl}
+                href={siteSettings.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >

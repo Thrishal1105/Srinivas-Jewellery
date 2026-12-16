@@ -2,17 +2,25 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { CATEGORIES, SITE_SETTINGS } from "@/features/catalogue/sample-data";
 import { getLocalizedValue } from "@/features/catalogue/query";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
+import type { CategoryItem, SiteSettings } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
 
-export async function SiteFooter({ locale }: { locale: AppLocale }) {
+export async function SiteFooter({
+  locale,
+  categories,
+  siteSettings,
+}: {
+  locale: AppLocale;
+  categories: CategoryItem[];
+  siteSettings: SiteSettings;
+}) {
   const tFooter = await getTranslations({ locale, namespace: "footer" });
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tBrand = await getTranslations({ locale, namespace: "brand" });
 
-  const whatsappUrl = buildGeneralWhatsAppUrl(SITE_SETTINGS.whatsappNumber);
+  const whatsappUrl = buildGeneralWhatsAppUrl(siteSettings.whatsappNumber);
 
   return (
     <footer className="border-t border-[#C5A059]/30 bg-[#141210] text-[#FAF7F0]">
@@ -20,7 +28,7 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
         <div>
           <div className="flex items-center gap-3">
             <Image
-              src={SITE_SETTINGS.logoUrl}
+              src={siteSettings.logoUrl}
               alt={tBrand("name")}
               width={48}
               height={48}
@@ -28,13 +36,15 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
             />
             <div>
               <p className="font-display text-lg font-semibold text-[#C5A059]">
-                {tBrand("name")}
+                {getLocalizedValue(siteSettings.businessName, locale).value}
               </p>
-              <p className="text-xs text-[#FAF7F0]/75">{tBrand("proprietor")}</p>
+              <p className="text-xs text-[#FAF7F0]/75">
+                {getLocalizedValue(siteSettings.proprietor, locale).value}
+              </p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-[#FAF7F0]/80">
-            {getLocalizedValue(SITE_SETTINGS.tagline, locale).value}
+            {getLocalizedValue(siteSettings.tagline, locale).value}
           </p>
           <p className="mt-3 text-xs text-[#C5A059]/90">
             {tFooter("catalogueNote")}
@@ -84,7 +94,7 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
             {tFooter("categories")}
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-[#FAF7F0]/80">
-            {CATEGORIES.slice(0, 6).map((cat) => (
+            {categories.slice(0, 6).map((cat) => (
               <li key={cat.id}>
                 <Link
                   href={`/category/${cat.slug}`}
@@ -109,7 +119,7 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
             <li className="flex items-center gap-2.5">
               <Phone className="h-4 w-4 shrink-0 text-[#C5A059]" aria-hidden="true" />
               <span>
-                {tFooter("phoneLabel")}: {SITE_SETTINGS.phoneDisplay}
+                {tFooter("phoneLabel")}: {siteSettings.phoneDisplay}
               </span>
             </li>
             <li className="flex items-center gap-2.5">

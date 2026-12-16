@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedValue } from "@/features/catalogue/query";
-import { COLLECTIONS } from "@/features/catalogue/sample-data";
+import { listCollections } from "@/server/services/catalogue-service";
 import type { AppLocale } from "@/types/locale";
 
 export async function generateMetadata({
@@ -32,6 +32,7 @@ export default async function CollectionsIndexPage({
   setRequestLocale(locale);
   const typedLocale = locale as AppLocale;
   const t = await getTranslations({ locale, namespace: "catalogue" });
+  const collections = await listCollections();
 
   return (
     <main>
@@ -47,7 +48,7 @@ export default async function CollectionsIndexPage({
       </div>
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
-        {COLLECTIONS.map((col) => (
+        {collections.map((col) => (
           <Link
             key={col.id}
             href={`/collections/${col.slug}`}

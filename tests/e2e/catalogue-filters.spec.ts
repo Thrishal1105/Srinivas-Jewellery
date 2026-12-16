@@ -7,12 +7,12 @@ test.describe("Catalogue Search, Filters, Sorting & Load More", () => {
     await page.goto("/en/jewellery");
 
     const initialCards = page.getByTestId("product-card");
-    await expect(initialCards).toHaveCount(12);
+    await expect(initialCards).toHaveCount(24);
 
     const loadMoreBtn = page.getByTestId("load-more-button");
     await expect(loadMoreBtn).toBeVisible();
     await loadMoreBtn.click();
-    await expect(initialCards).toHaveCount(24);
+    await expect(initialCards).toHaveCount(31);
 
     // Filter by Gold + 22K
     await page.locator("#filter-material").selectOption("gold");
