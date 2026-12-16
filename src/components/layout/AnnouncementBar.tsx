@@ -28,6 +28,9 @@ export async function AnnouncementBar({ locale }: { locale: AppLocale }) {
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="rounded bg-[#C5A059]/20 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#C5A059] uppercase">
+            {t("sampleTag")}
+          </span>
           <span className="font-medium text-[#C5A059]">{t("label")}:</span>
           {gold22k && (
             <span>

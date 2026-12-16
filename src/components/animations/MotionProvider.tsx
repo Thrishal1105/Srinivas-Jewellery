@@ -1,9 +1,13 @@
 "use client";
 
-import { MotionConfig, motion } from "motion/react";
+import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
+  );
 }
 
 export function RevealBlock({
@@ -16,14 +20,14 @@ export function RevealBlock({
   delay?: number;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 1, y: 12 }}
+    <m.div
+      initial={{ opacity: 1, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.35, delay, ease: "easeOut" }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.3, delay, ease: "easeOut" }}
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

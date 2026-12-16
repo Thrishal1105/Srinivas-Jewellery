@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -7,15 +6,9 @@ import {
   getLocalizedValue,
   getMaterialBySlug,
 } from "@/features/catalogue/query";
-import { MATERIALS } from "@/features/catalogue/sample-data";
-import { routing } from "@/i18n/routing";
+import { parseCatalogueSearchParams } from "@/features/catalogue/search-params";
+import { getPublicRobotsMeta } from "@/lib/seo";
 import type { AppLocale } from "@/types/locale";
-
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) =>
-    MATERIALS.map((mat) => ({ locale, material: mat.slug })),
-  );
-}
 
 export async function generateMetadata({
   params,
@@ -31,6 +24,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: getPublicRobotsMeta(),
     alternates: {
       canonical: `/${locale}/jewellery/${slug}`,
       languages: {
@@ -44,8 +38,10 @@ export async function generateMetadata({
 
 export default async function MaterialListingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; material: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale, material: slug } = await params;
   setRequestLocale(locale);
@@ -55,6 +51,8 @@ export default async function MaterialListingPage({
   if (!mat) {
     notFound();
   }
+
+  const parsedSearch = parseCatalogueSearchParams(await searchParams);
 
   return (
     <main>
@@ -69,9 +67,12 @@ export default async function MaterialListingPage({
         </div>
       </div>
 
-      <Suspense fallback={<div className="mx-auto max-w-7xl p-8">Loading...</div>}>
-        <CatalogueExplorer locale={typedLocale} lockedMaterial={mat.slug} />
-      </Suspense>
+      <CatalogueExplorer
+        key={`${mat.slug}:${JSON.stringify(parsedSearch)}`}
+        locale={typedLocale}
+        initialSearchParams={parsedSearch}
+        lockedMaterial={mat.slug}
+      />
     </main>
   );
 }

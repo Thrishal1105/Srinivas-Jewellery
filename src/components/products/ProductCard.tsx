@@ -18,9 +18,11 @@ import type { AppLocale } from "@/types/locale";
 export function ProductCard({
   product,
   locale,
+  priorityImage = false,
 }: {
   product: ProductItem;
   locale: AppLocale;
+  priorityImage?: boolean;
 }) {
   const tCat = useTranslations("catalogue");
   const tAvail = useTranslations("availability");
@@ -69,7 +71,8 @@ export function ProductCard({
               src={primaryImage.url}
               alt={getLocalizedValue(primaryImage.alt, locale).value}
               fill
-              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              priority={priorityImage}
+              sizes="(max-width: 768px) 46vw, (max-width: 1200px) 30vw, 260px"
               className="object-cover transition-transform duration-300 group-hover:scale-103"
             />
           )}

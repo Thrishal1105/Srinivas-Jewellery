@@ -74,9 +74,9 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#C5A059]/30 bg-[#141210]/95 text-[#FAF7F0] backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Left: Brand Logo + Name */}
-        <div className="flex min-w-0 items-center gap-3">
+      {/* Primary Row: Brand Identity + Utilities */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 lg:px-8 lg:py-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -96,11 +96,11 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
               alt={tBrand("name")}
               width={44}
               height={44}
-              className="h-10 w-10 shrink-0 rounded-full border border-[#C5A059]/70 object-cover sm:h-11 sm:w-11"
+              className="h-9 w-9 shrink-0 rounded-full border border-[#C5A059]/70 object-cover sm:h-11 sm:w-11"
               priority
             />
             <div className="min-w-0">
-              <p className="truncate font-display text-sm font-semibold tracking-wide text-[#C5A059] sm:text-lg">
+              <p className="font-display text-xs leading-tight font-semibold tracking-wide text-[#C5A059] sm:text-base lg:text-lg lg:whitespace-nowrap">
                 {tBrand("name")}
               </p>
               <p className="hidden truncate text-[11px] text-[#FAF7F0]/75 sm:block">
@@ -110,14 +110,96 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
           </Link>
         </div>
 
-        {/* Center: Desktop Nav + Mega Menu */}
+        {/* Right Utilities: Search, Wishlist, Language Switcher */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <form onSubmit={handleSearchSubmit} className="hidden items-center md:flex">
+            <label htmlFor="header-search-input" className="sr-only">
+              {tNav("searchPlaceholder")}
+            </label>
+            <div className="relative">
+              <input
+                id="header-search-input"
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={tNav("searchPlaceholder")}
+                className="h-10 w-52 rounded-full border border-[#C5A059]/35 bg-[#1E1B18] pr-9 pl-3.5 text-xs text-[#FAF7F0] placeholder:text-[#FAF7F0]/55 focus:w-64 focus:border-[#C5A059] focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label={tNav("searchButton")}
+                className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-1.5 text-[#C5A059] hover:bg-[#C5A059]/15"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+
+          <Link
+            href="/search"
+            aria-label={tNav("searchButton")}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-[#FAF7F0] hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059] md:hidden"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+          </Link>
+
+          <Link
+            href="/wishlist"
+            aria-label={tNav("wishlist")}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-[#FAF7F0] hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059]"
+          >
+            <Heart className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            {hydrated && count > 0 && (
+              <span
+                data-testid="wishlist-badge-count"
+                className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C5A059] px-1 text-[10px] font-bold text-[#141210]"
+              >
+                {count}
+              </span>
+            )}
+          </Link>
+
+          <div
+            role="group"
+            aria-label={tNav("switchLanguage")}
+            className="flex items-center gap-0.5 rounded-md border border-[#C5A059]/30 p-0.5"
+          >
+            <Globe className="ml-1 hidden h-3.5 w-3.5 text-[#C5A059] sm:block" aria-hidden="true" />
+            <Link
+              href={pathname || "/"}
+              locale="en"
+              className={`rounded px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs ${
+                locale === "en"
+                  ? "bg-[#C5A059] text-[#141210]"
+                  : "text-[#FAF7F0] hover:text-[#C5A059]"
+              }`}
+            >
+              EN
+            </Link>
+            <Link
+              href={pathname || "/"}
+              locale="te"
+              className={`rounded px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs ${
+                locale === "te"
+                  ? "bg-[#C5A059] text-[#141210]"
+                  : "text-[#FAF7F0] hover:text-[#C5A059]"
+              }`}
+            >
+              తెలుగు
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Secondary Row (Desktop): Unclipped Single-Line Navigation + Mega Menu */}
+      <div className="hidden border-t border-[#C5A059]/15 lg:block">
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-8 py-1.5"
         >
           <Link
             href="/"
-            className="rounded-md px-3 py-2 text-sm font-medium text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+            className="rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
           >
             {tNav("home")}
           </Link>
@@ -149,7 +231,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                 openedByHoverRef.current = false;
                 setMegaOpen((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               <span>{tNav("jewellery")}</span>
               <ChevronDown
@@ -163,7 +245,7 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
                 id="desktop-jewellery-mega-menu"
                 role="region"
                 aria-label={tNav("megaMenuLabel")}
-                className="fixed inset-x-0 top-[72px] z-50 mx-auto max-w-6xl rounded-b-2xl border border-[#C5A059]/35 bg-[#FAF7F0] p-6 text-[#141210] shadow-2xl"
+                className="fixed inset-x-0 top-[108px] z-50 mx-auto max-w-6xl rounded-b-2xl border border-[#C5A059]/35 bg-[#FAF7F0] p-6 text-[#141210] shadow-2xl"
               >
                 <div className="grid grid-cols-12 gap-6">
                   {/* Materials Column */}
@@ -249,109 +331,29 @@ export function SiteHeader({ locale }: { locale: AppLocale }) {
 
           <Link
             href="/collections"
-            className="rounded-md px-3 py-2 text-sm font-medium text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+            className="rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
           >
             {tNav("collections")}
           </Link>
           <Link
             href="/about"
-            className="rounded-md px-3 py-2 text-sm font-medium text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+            className="rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
           >
             {tNav("about")}
           </Link>
           <Link
             href="/services"
-            className="rounded-md px-3 py-2 text-sm font-medium text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+            className="rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
           >
             {tNav("services")}
           </Link>
           <Link
             href="/contact"
-            className="rounded-md px-3 py-2 text-sm font-medium text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+            className="rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#FAF7F0] transition-colors hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
           >
             {tNav("contact")}
           </Link>
         </nav>
-
-        {/* Right: Search, Wishlist, Language Switcher */}
-        <div className="flex shrink-0 items-center gap-2">
-          <form onSubmit={handleSearchSubmit} className="hidden items-center md:flex">
-            <label htmlFor="header-search-input" className="sr-only">
-              {tNav("searchPlaceholder")}
-            </label>
-            <div className="relative">
-              <input
-                id="header-search-input"
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={tNav("searchPlaceholder")}
-                className="h-10 w-44 rounded-full border border-[#C5A059]/35 bg-[#1E1B18] pr-9 pl-3.5 text-xs text-[#FAF7F0] placeholder:text-[#FAF7F0]/55 focus:w-56 focus:border-[#C5A059] focus:outline-none"
-              />
-              <button
-                type="submit"
-                aria-label={tNav("searchButton")}
-                className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-1.5 text-[#C5A059] hover:bg-[#C5A059]/15"
-              >
-                <Search className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </form>
-
-          <Link
-            href="/search"
-            aria-label={tNav("searchButton")}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-[#FAF7F0] hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059] md:hidden"
-          >
-            <Search className="h-5 w-5" aria-hidden="true" />
-          </Link>
-
-          <Link
-            href="/wishlist"
-            aria-label={tNav("wishlist")}
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-md text-[#FAF7F0] hover:text-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059]"
-          >
-            <Heart className="h-5 w-5" aria-hidden="true" />
-            {hydrated && count > 0 && (
-              <span
-                data-testid="wishlist-badge-count"
-                className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C5A059] px-1 text-[10px] font-bold text-[#141210]"
-              >
-                {count}
-              </span>
-            )}
-          </Link>
-
-          <div
-            role="group"
-            aria-label={tNav("switchLanguage")}
-            className="flex items-center gap-1 rounded-md border border-[#C5A059]/30 p-0.5"
-          >
-            <Globe className="ml-1 hidden h-3.5 w-3.5 text-[#C5A059] sm:block" aria-hidden="true" />
-            <Link
-              href={pathname || "/"}
-              locale="en"
-              className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                locale === "en"
-                  ? "bg-[#C5A059] text-[#141210]"
-                  : "text-[#FAF7F0] hover:text-[#C5A059]"
-              }`}
-            >
-              EN
-            </Link>
-            <Link
-              href={pathname || "/"}
-              locale="te"
-              className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                locale === "te"
-                  ? "bg-[#C5A059] text-[#141210]"
-                  : "text-[#FAF7F0] hover:text-[#C5A059]"
-              }`}
-            >
-              తెలుగు
-            </Link>
-          </div>
-        </div>
       </div>
 
       {/* Mobile Navigation Drawer */}

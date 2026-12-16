@@ -7,7 +7,7 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: "http://localhost:3100",
-    channel: process.env.PLAYWRIGHT_CHANNEL || "msedge",
+    channel: process.env.CI ? undefined : process.env.PLAYWRIGHT_CHANNEL || "msedge",
     headless: true,
     trace: "off",
   },

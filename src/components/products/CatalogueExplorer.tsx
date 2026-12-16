@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
@@ -11,6 +11,7 @@ import {
   getLocalizedValue,
   queryCatalogue,
 } from "@/features/catalogue/query";
+import type { ParsedCatalogueSearchParams } from "@/features/catalogue/search-params";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
 import type {
@@ -21,6 +22,7 @@ import type { AppLocale } from "@/types/locale";
 
 interface CatalogueExplorerProps {
   locale: AppLocale;
+  initialSearchParams: ParsedCatalogueSearchParams;
   lockedMaterial?: string;
   lockedCategory?: string;
   lockedCollection?: string;
@@ -29,6 +31,7 @@ interface CatalogueExplorerProps {
 
 export function CatalogueExplorer({
   locale,
+  initialSearchParams,
   lockedMaterial,
   lockedCategory,
   lockedCollection,
@@ -39,43 +42,56 @@ export function CatalogueExplorer({
   const tOcc = useTranslations("occasions");
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   const facets = useMemo(() => getFilterOptions(), []);
 
-  const currentQuery = searchParams.get("q") ?? "";
-  const currentMaterial = lockedMaterial ?? (searchParams.get("material") ?? "");
-  const currentCategory = lockedCategory ?? (searchParams.get("category") ?? "");
-  const currentCollection =
-    lockedCollection ?? (searchParams.get("collection") ?? "");
-  const currentPurity = searchParams.get("purity") ?? "";
-  const currentWeightMin = searchParams.get("weightMin") ?? "";
-  const currentWeightMax = searchParams.get("weightMax") ?? "";
-  const currentOccasion = searchParams.get("occasion") ?? "";
-  const currentAvailability = (searchParams.get("availability") ?? "") as
-    | AvailabilityStatus
-    | "";
-  const currentSort = (searchParams.get("sort") ?? "newest") as CatalogueSortOption;
+  const currentQuery = initialSearchParams.q;
+  const currentMaterial = lockedMaterial ?? initialSearchParams.material;
+  const currentCategory = lockedCategory ?? initialSearchParams.category;
+  const currentCollection = lockedCollection ?? initialSearchParams.collection;
+  const currentPurity = initialSearchParams.purity;
+  const currentWeightMin = initialSearchParams.weightMin;
+  const currentWeightMax = initialSearchParams.weightMax;
+  const currentOccasion = initialSearchParams.occasion;
+  const currentAvailability = initialSearchParams.availability;
+  const currentSort = initialSearchParams.sort;
 
   const [searchDraft, setSearchDraft] = useState(currentQuery);
   const [visiblePages, setVisiblePages] = useState(1);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const updateUrlParam = (updates: Record<string, string>) => {
-    const next = new URLSearchParams(searchParams.toString());
-    for (const [key, val] of Object.entries(updates)) {
+  const buildQueryString = (updates: Record<string, string>) => {
+    const next = new URLSearchParams();
+    const merged: Record<string, string> = {
+      q: currentQuery,
+      material: lockedMaterial ? "" : currentMaterial,
+      category: lockedCategory ? "" : currentCategory,
+      collection: lockedCollection ? "" : currentCollection,
+      purity: currentPurity,
+      weightMin: currentWeightMin,
+      weightMax: currentWeightMax,
+      occasion: currentOccasion,
+      availability: currentAvailability,
+      sort: currentSort === "newest" ? "" : currentSort,
+      ...updates,
+    };
+    for (const [key, val] of Object.entries(merged)) {
       if (val && val.trim().length > 0) {
+        if (key === "sort" && val === "newest") continue;
         next.set(key, val.trim());
-      } else {
-        next.delete(key);
       }
     }
+    return next.toString();
+  };
+
+  const updateUrlParam = (updates: Record<string, string>) => {
     setVisiblePages(1);
-    const qs = next.toString();
-    router.push(`/${locale}${pathname === "/" ? "" : pathname}${qs ? `?${qs}` : ""}`, {
-      scroll: false,
-    });
+    const qs = buildQueryString(updates);
+    router.push(
+      `/${locale}${pathname === "/" ? "" : pathname}${qs ? `?${qs}` : ""}`,
+      { scroll: false },
+    );
   };
 
   const clearAllFilters = () => {
@@ -102,8 +118,10 @@ export function CatalogueExplorer({
       weightMin: parsedWeightMin,
       weightMax: parsedWeightMax,
       occasion: currentOccasion || undefined,
-      availability: currentAvailability || undefined,
-      sort: currentSort,
+      availability: (currentAvailability || undefined) as
+        | AvailabilityStatus
+        | undefined,
+      sort: currentSort as CatalogueSortOption,
       page: 1,
       limit: visiblePages * DEFAULT_PHASE2_PAGE_SIZE,
     });
@@ -127,7 +145,7 @@ export function CatalogueExplorer({
     window.setTimeout(() => {
       setVisiblePages((prev) => prev + 1);
       setIsLoadingMore(false);
-    }, 150);
+    }, 120);
   };
 
   const hasActiveFilters = Boolean(
@@ -160,7 +178,6 @@ export function CatalogueExplorer({
         )}
       </div>
 
-      {/* Material Filter */}
       {!lockedMaterial && (
         <div>
           <label
@@ -185,7 +202,6 @@ export function CatalogueExplorer({
         </div>
       )}
 
-      {/* Category Filter */}
       {!lockedCategory && (
         <div>
           <label
@@ -210,7 +226,6 @@ export function CatalogueExplorer({
         </div>
       )}
 
-      {/* Purity Filter */}
       <div>
         <label
           htmlFor="filter-purity"
@@ -233,7 +248,6 @@ export function CatalogueExplorer({
         </select>
       </div>
 
-      {/* Weight Range Filter */}
       <div>
         <span className="block text-xs font-semibold tracking-wide text-[#4A433D] uppercase">
           {tCat("filterWeight")}
@@ -262,7 +276,6 @@ export function CatalogueExplorer({
         </div>
       </div>
 
-      {/* Occasion Filter */}
       <div>
         <label
           htmlFor="filter-occasion"
@@ -285,7 +298,6 @@ export function CatalogueExplorer({
         </select>
       </div>
 
-      {/* Collection Filter */}
       {!lockedCollection && (
         <div>
           <label
@@ -310,7 +322,6 @@ export function CatalogueExplorer({
         </div>
       )}
 
-      {/* Availability Filter */}
       <div>
         <label
           htmlFor="filter-availability"
@@ -337,12 +348,10 @@ export function CatalogueExplorer({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Sample Data Banner */}
       <div className="mb-6 rounded-lg border border-[#C5A059]/40 bg-white px-4 py-2.5 text-xs text-[#4A433D]">
         {tCat("sampleNotice")}
       </div>
 
-      {/* Search + Sort Bar */}
       <div className="mb-6 flex flex-col gap-3 rounded-xl border border-[#E8E1D5] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         {showSearchBar && (
           <form
@@ -405,15 +414,17 @@ export function CatalogueExplorer({
         </div>
       </div>
 
-      {/* Main Grid Layout */}
       <div className="grid gap-8 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-24 rounded-xl border border-[#E8E1D5] bg-white p-5">
+          <div className="sticky top-28 rounded-xl border border-[#E8E1D5] bg-white p-5">
             {renderFiltersPanel()}
           </div>
         </aside>
 
         <section className="lg:col-span-9" aria-live="polite">
+          {/* Sequential H2 ensures h1 -> h2 -> h3 heading order on mobile when aside is hidden */}
+          <h2 className="sr-only">{tCat("catalogueHeading")}</h2>
+
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-[#4A433D]" data-testid="results-count">
               {tCat("showingCount", {
@@ -438,8 +449,13 @@ export function CatalogueExplorer({
           ) : (
             <>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                {queryResult.items.map((product) => (
-                  <ProductCard key={product.id} product={product} locale={locale} />
+                {queryResult.items.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    locale={locale}
+                    priorityImage={idx < 4}
+                  />
                 ))}
                 {isLoadingMore &&
                   Array.from({ length: 3 }).map((_, idx) => (
@@ -470,7 +486,6 @@ export function CatalogueExplorer({
         </section>
       </div>
 
-      {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
         <div
           role="dialog"

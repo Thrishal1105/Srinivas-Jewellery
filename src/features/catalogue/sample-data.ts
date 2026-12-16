@@ -17,7 +17,7 @@ export const SITE_SETTINGS: SiteSettings = {
     en: "Pro. Kalvakolu Srinivas Chari",
     te: "ప్రొ॥ కల్వకోలు శ్రీనివాస్ చారి",
   },
-  logoUrl: "/images/brand/logo-emblem.jpg",
+  logoUrl: "/images/brand/logo-emblem.webp",
   whatsappNumber: "919603842224",
   phoneDisplay: "+91 99494 89374",
   address: {
@@ -32,8 +32,8 @@ export const SITE_SETTINGS: SiteSettings = {
   googleBusinessProfileUrl: "https://maps.google.com/?q=Srinivasa+Jewellery+Wanaparthy",
   socialLinks: {},
   tagline: {
-    en: "Silver & 91.6 Gold Ornaments Crafted to Order",
-    te: "మా వద్ద : వెండి, 91.6 కె.డి.యం. బంగారు ఆభరణములు ఆర్డర్ పై తయారు చేయబడును.",
+    en: "Custom Gold & Silver Jewellery Crafted to Order",
+    te: "మా వద్ద బంగారం మరియు వెండి ఆభరణాలు ఆర్డర్ పై తయారు చేయబడును.",
   },
 };
 

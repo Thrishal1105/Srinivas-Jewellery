@@ -8,6 +8,7 @@ import { MotionProvider } from "@/components/animations/MotionProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
+import { getPublicRobotsMeta, getSiteUrl } from "@/lib/seo";
 import type { AppLocale } from "@/types/locale";
 import "../globals.css";
 
@@ -28,8 +29,10 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "meta" });
 
   return {
+    metadataBase: getSiteUrl(),
     title: t("title"),
     description: t("description"),
+    robots: getPublicRobotsMeta(),
     alternates: {
       canonical: `/${locale}`,
       languages: {

@@ -1,16 +1,11 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   Award,
   Hammer,
   MapPin,
   MessageCircle,
-  Pause,
-  Play,
   ShieldCheck,
   Sparkles,
   Star,
@@ -33,14 +28,13 @@ import {
 import { RevealBlock } from "@/components/animations/MotionProvider";
 import { ProductCard } from "@/components/products/ProductCard";
 import { Button } from "@/components/ui/button";
+import { PromoShowcase } from "./PromoShowcase";
 import type { AppLocale } from "@/types/locale";
 
-export function HomepageSections({ locale }: { locale: AppLocale }) {
-  const tHome = useTranslations("home");
-  const tBrand = useTranslations("brand");
-  const tCommon = useTranslations("common");
-
-  const [promoPlaying, setPromoPlaying] = useState(false);
+export async function HomepageSections({ locale }: { locale: AppLocale }) {
+  const tHome = await getTranslations({ locale, namespace: "home" });
+  const tBrand = await getTranslations({ locale, namespace: "brand" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
 
   const newArrivals = SAMPLE_PRODUCTS.slice(0, 4);
   const bestsellers = SAMPLE_PRODUCTS.filter((p) => p.isBestseller).slice(0, 4);
@@ -53,7 +47,7 @@ export function HomepageSections({ locale }: { locale: AppLocale }) {
     <main>
       {/* Section 3: Dark Cinematic Hero */}
       <section className="relative overflow-hidden bg-[#141210] text-[#FAF7F0]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/45 bg-[#C5A059]/10 px-4 py-1.5 text-xs font-medium tracking-wide text-[#C5A059]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -84,20 +78,24 @@ export function HomepageSections({ locale }: { locale: AppLocale }) {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/40 bg-[#1E1B18] p-3 shadow-2xl">
+          <div className="flex justify-center lg:col-span-5">
+            <div className="relative flex flex-col items-center rounded-3xl border border-[#C5A059]/45 bg-gradient-to-b from-[#2A1115] to-[#141210] p-6 text-center shadow-2xl sm:p-8">
               <Image
-                src={
-                  locale === "te"
-                    ? "/images/brand/banner-vertical-te.jpg"
-                    : "/images/brand/banner-square-en.jpg"
-                }
+                src={SITE_SETTINGS.logoUrl}
                 alt={tBrand("name")}
-                width={640}
-                height={640}
+                width={260}
+                height={260}
                 priority
-                className="h-auto w-full rounded-xl object-cover"
+                fetchPriority="high"
+                sizes="(max-width: 768px) 200px, 260px"
+                className="h-44 w-44 rounded-full border-2 border-[#C5A059] object-cover shadow-xl sm:h-60 sm:w-60"
               />
+              <p className="mt-5 font-display text-lg font-semibold text-[#C5A059]">
+                {tBrand("name")}
+              </p>
+              <p className="mt-1 text-xs text-[#FAF7F0]/80">
+                {tBrand("proprietor")} • {tBrand("locationShort")}
+              </p>
             </div>
           </div>
         </div>
@@ -135,7 +133,7 @@ export function HomepageSections({ locale }: { locale: AppLocale }) {
                     src={mat.coverImage}
                     alt={getLocalizedValue(mat.name, locale).value}
                     fill
-                    sizes="(max-width: 768px) 50vw, 20vw"
+                    sizes="(max-width: 768px) 45vw, 220px"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
@@ -244,7 +242,7 @@ export function HomepageSections({ locale }: { locale: AppLocale }) {
                       src={col.bannerImage}
                       alt={getLocalizedValue(col.name, locale).value}
                       fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
+                      sizes="(max-width: 768px) 92vw, 300px"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
@@ -263,55 +261,15 @@ export function HomepageSections({ locale }: { locale: AppLocale }) {
         </div>
       </section>
 
-      {/* Section 8: Promotional Jewellery Video Showcase */}
-      <section className="bg-[#141210] px-4 py-14 text-[#FAF7F0] sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 className="font-display text-2xl font-semibold text-[#C5A059] sm:text-3xl">
-              {tHome("promoTitle")}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#FAF7F0]/80 sm:text-base">
-              {tHome("promoSubtitle")}
-            </p>
-            <p className="mt-3 text-xs text-[#FAF7F0]/65">
-              {tHome("promoNote")}
-            </p>
-            <Button
-              type="button"
-              onClick={() => setPromoPlaying((prev) => !prev)}
-              className="mt-6"
-            >
-              {promoPlaying ? (
-                <>
-                  <Pause className="h-4 w-4" aria-hidden="true" />
-                  {tHome("promoPause")}
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                  {tHome("promoPlay")}
-                </>
-              )}
-            </Button>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/40 bg-[#1E1B18]">
-              <Image
-                src="/images/brand/banner-wide-en.jpg"
-                alt={tHome("promoTitle")}
-                width={1024}
-                height={420}
-                className="h-auto w-full object-cover"
-              />
-              {promoPlaying && (
-                <div className="border-t border-[#C5A059]/30 bg-[#141210]/90 px-4 py-2.5 text-xs text-[#C5A059]">
-                  Phase 2 Poster Showcase Preview — Pre-rendered Remotion MP4/WebM video integrates in Phase 5.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Section 8: Promotional Jewellery Video Showcase (Client Island) */}
+      <PromoShowcase
+        locale={locale}
+        title={tHome("promoTitle")}
+        subtitle={tHome("promoSubtitle")}
+        note={tHome("promoNote")}
+        playLabel={tHome("promoPlay")}
+        pauseLabel={tHome("promoPause")}
+      />
 
       {/* Section 9: Bestselling Products */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -357,8 +315,9 @@ export function HomepageSections({ locale }: { locale: AppLocale }) {
             <Image
               src={SITE_SETTINGS.logoUrl}
               alt={tBrand("name")}
-              width={240}
-              height={240}
+              width={220}
+              height={220}
+              sizes="(max-width: 768px) 192px, 224px"
               className="h-48 w-48 rounded-full border-2 border-[#C5A059] object-cover shadow-md sm:h-56 sm:w-56"
             />
           </div>

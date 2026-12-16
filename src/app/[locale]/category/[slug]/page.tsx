@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -7,15 +6,9 @@ import {
   getCategoryBySlug,
   getLocalizedValue,
 } from "@/features/catalogue/query";
-import { CATEGORIES } from "@/features/catalogue/sample-data";
-import { routing } from "@/i18n/routing";
+import { parseCatalogueSearchParams } from "@/features/catalogue/search-params";
+import { getPublicRobotsMeta } from "@/lib/seo";
 import type { AppLocale } from "@/types/locale";
-
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) =>
-    CATEGORIES.map((cat) => ({ locale, slug: cat.slug })),
-  );
-}
 
 export async function generateMetadata({
   params,
@@ -31,6 +24,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: getPublicRobotsMeta(),
     alternates: {
       canonical: `/${locale}/category/${slug}`,
       languages: {
@@ -44,8 +38,10 @@ export async function generateMetadata({
 
 export default async function CategoryListingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -55,6 +51,8 @@ export default async function CategoryListingPage({
   if (!cat) {
     notFound();
   }
+
+  const parsedSearch = parseCatalogueSearchParams(await searchParams);
 
   return (
     <main>
@@ -69,9 +67,12 @@ export default async function CategoryListingPage({
         </div>
       </div>
 
-      <Suspense fallback={<div className="mx-auto max-w-7xl p-8">Loading...</div>}>
-        <CatalogueExplorer locale={typedLocale} lockedCategory={cat.slug} />
-      </Suspense>
+      <CatalogueExplorer
+        key={`${cat.slug}:${JSON.stringify(parsedSearch)}`}
+        locale={typedLocale}
+        initialSearchParams={parsedSearch}
+        lockedCategory={cat.slug}
+      />
     </main>
   );
 }

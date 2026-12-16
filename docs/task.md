@@ -35,8 +35,9 @@
 - [x] Implement `/[locale]/product/[slug]` (1–5 images + zoom, optional video slot, dynamic specs, Price on Enquiry, WhatsApp CTA, Wishlist button, Share, Related products, missing-Telugu fallback + `hreflang` symmetry)
 - [x] Implement `localStorage` wishlist (`sjw_wishlist_v1`) & `/[locale]/wishlist` with unavailable-item reconciliation
 - [x] Implement `/[locale]/about`, `/[locale]/services`, `/[locale]/contact`, `/[locale]/privacy-policy`, `/[locale]/terms`
-- [x] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), `Vitest` (`16/16`), `Playwright` (`14/14`), and `axe-core` WCAG 2.2 AA (`0` critical/serious)
-- [ ] Obtain user approval to begin Phase 3
+- [x] Verify `en` & `te` static UI, responsive layouts (`375px`, `768px`, `1440px`), `Vitest` (`19/19`), `Playwright` (`14/14`), and `axe-core` WCAG 2.2 AA (`0` critical/serious)
+- [x] Complete Phase 2 Quality Audit Remediation (SSR catalogue `CLS = 0`, Server Component `HomepageSections` + `PromoShowcase` island, WebP brand emblem compression `1,441.4 KB -> 35.4 KB`, `metadataBase` & `robots.ts` pre-production `noindex` guard, header wrapping & heading order fixes, PDP video/sample-data badges, unverified BIS/91.6 claim removal, 3-pass median Lighthouse mobile Perf `97–98` / desktop `100` / LCP `0.3s–1.9s`)
+- [ ] Obtain user approval to begin Phase 3 (unresolved owner inputs: official English brand spelling `Srinivas` vs `Srinivasa`, verified BIS Hallmark / 91.6 KDM certification, verified reviews, Google Maps embed coordinates, confirmed WhatsApp/Phone numbers)
 
 ## Phase 3 — Backend Development (`prompts/03-backend.md`)
 - [ ] Configure Supabase client (`@supabase/ssr` / `@supabase/supabase-js`)

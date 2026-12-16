@@ -39,10 +39,13 @@ export function ProductDetailView({
   const tPdp = useTranslations("pdp");
   const tAvail = useTranslations("availability");
   const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
   const { isSaved, toggleItem, hydrated } = useWishlist();
 
   const images = product.media.filter((m) => m.role === "image");
+  const videoItem = product.media.find((m) => m.role === "video");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -163,41 +166,61 @@ export function ProductDetailView({
       )}
 
       <div className="grid gap-10 lg:grid-cols-12">
-        {/* Left: Gallery & Zoom */}
+        {/* Left: Gallery, Optional Video & Zoom */}
         <div className="lg:col-span-6">
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#E8E1D5] bg-white">
-            {activeImage && (
-              <Image
-                src={activeImage.url}
-                alt={getLocalizedValue(activeImage.alt, locale).value}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+            {showVideo && videoItem ? (
+              <video
+                src={videoItem.url}
+                poster={videoItem.posterUrl ?? activeImage?.url}
+                controls
+                playsInline
+                preload="none"
+                aria-label={tPdp("videoTitle")}
+                data-testid="pdp-product-video"
+                className="h-full w-full bg-[#141210] object-contain"
+              >
+                {tPdp("videoUnsupported")}
+              </video>
+            ) : (
+              activeImage && (
+                <Image
+                  src={activeImage.url}
+                  alt={getLocalizedValue(activeImage.alt, locale).value}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 92vw, 46vw"
+                  className="object-cover"
+                />
+              )
             )}
-            <button
-              type="button"
-              onClick={() => setZoomOpen(true)}
-              aria-label={tPdp("zoomOpen")}
-              data-testid="pdp-zoom-button"
-              className="absolute right-3 bottom-3 inline-flex h-11 items-center gap-1.5 rounded-full border border-[#E8E1D5] bg-white/95 px-3.5 text-xs font-medium text-[#141210] shadow-sm hover:border-[#C5A059]"
-            >
-              <ZoomIn className="h-4 w-4 text-[#722F37]" aria-hidden="true" />
-              <span>{tPdp("zoomOpen")}</span>
-            </button>
+            {!showVideo && (
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                aria-label={tPdp("zoomOpen")}
+                data-testid="pdp-zoom-button"
+                className="absolute right-3 bottom-3 inline-flex h-11 items-center gap-1.5 rounded-full border border-[#E8E1D5] bg-white/95 px-3.5 text-xs font-medium text-[#141210] shadow-sm hover:border-[#C5A059]"
+              >
+                <ZoomIn className="h-4 w-4 text-[#722F37]" aria-hidden="true" />
+                <span>{tPdp("zoomOpen")}</span>
+              </button>
+            )}
           </div>
 
-          {images.length > 1 && (
+          {(images.length > 1 || Boolean(videoItem)) && (
             <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
               {images.map((img, idx) => (
                 <button
                   key={img.id}
                   type="button"
-                  onClick={() => setSelectedIndex(idx)}
+                  onClick={() => {
+                    setShowVideo(false);
+                    setSelectedIndex(idx);
+                  }}
                   aria-label={`View image ${idx + 1}`}
                   className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
-                    selectedIndex === idx
+                    !showVideo && selectedIndex === idx
                       ? "border-[#C5A059]"
                       : "border-[#E8E1D5] opacity-75 hover:opacity-100"
                   }`}
@@ -211,6 +234,18 @@ export function ProductDetailView({
                   />
                 </button>
               ))}
+              {videoItem && (
+                <button
+                  type="button"
+                  onClick={() => setShowVideo(true)}
+                  aria-label={tPdp("videoTitle")}
+                  className={`flex h-20 w-16 shrink-0 items-center justify-center rounded-lg border-2 bg-[#141210] px-1 text-center text-[11px] font-semibold text-[#C5A059] ${
+                    showVideo ? "border-[#C5A059]" : "border-[#E8E1D5] opacity-85 hover:opacity-100"
+                  }`}
+                >
+                  {tPdp("videoTitle")}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -224,6 +259,14 @@ export function ProductDetailView({
             <span className="rounded-full border border-[#722F37]/30 bg-[#722F37]/10 px-3 py-1 text-xs font-semibold text-[#722F37]">
               {tAvail(product.availabilityStatus)}
             </span>
+            {product.isSampleData && (
+              <span
+                data-testid="pdp-sample-badge"
+                className="rounded-full border border-[#C5A059]/60 bg-white px-3 py-1 text-xs font-semibold text-[#7A591E]"
+              >
+                {tCommon("sampleTag")}
+              </span>
+            )}
           </div>
 
           <h1 className="mt-4 font-display text-3xl leading-tight font-semibold text-[#141210] sm:text-4xl">
@@ -279,51 +322,55 @@ export function ProductDetailView({
           </div>
 
           {/* Primary Actions */}
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-6 space-y-3">
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="pdp-whatsapp-enquiry"
-              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#1B5E20] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#144718] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#1B5E20] px-6 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[#144718] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               {tCat("enquireWhatsApp")}
             </a>
 
-            <Button
-              type="button"
-              size="lg"
-              variant={saved ? "maroon" : "outlineDark"}
-              onClick={() => toggleItem(product.id, product.slug)}
-              aria-pressed={saved}
-              data-testid="pdp-wishlist-button"
-            >
-              <Heart
-                className={`h-4 w-4 ${saved ? "fill-current" : ""}`}
-                aria-hidden="true"
-              />
-              {saved ? tCat("savedWishlist") : tCat("saveWishlist")}
-            </Button>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Button
+                type="button"
+                size="lg"
+                variant={saved ? "maroon" : "outlineDark"}
+                onClick={() => toggleItem(product.id, product.slug)}
+                aria-pressed={saved}
+                data-testid="pdp-wishlist-button"
+                className="w-full"
+              >
+                <Heart
+                  className={`h-4 w-4 ${saved ? "fill-current" : ""}`}
+                  aria-hidden="true"
+                />
+                {saved ? tCat("savedWishlist") : tCat("saveWishlist")}
+              </Button>
 
-            <Button
-              type="button"
-              size="lg"
-              variant="outlineDark"
-              onClick={handleShare}
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                  {tPdp("linkCopied")}
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                  {tPdp("share")}
-                </>
-              )}
-            </Button>
+              <Button
+                type="button"
+                size="lg"
+                variant="outlineDark"
+                onClick={handleShare}
+                className="w-full"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                    {tPdp("linkCopied")}
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    {tPdp("share")}
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
 
           {/* Dynamic Specifications Table */}

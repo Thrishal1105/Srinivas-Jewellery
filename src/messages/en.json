@@ -12,6 +12,7 @@
   },
   "announcement": {
     "label": "Store Metal Rates (INR / gram)",
+    "sampleTag": "Sample Rates",
     "gold22k": "22K Gold",
     "gold24k": "24K Gold",
     "silver": "Silver",
@@ -41,7 +42,7 @@
   "home": {
     "heroBadge": "Wanaparthy Heritage Craftsmanship",
     "heroTitle": "Timeless Gold, Silver, Platinum & Diamond Creations",
-    "heroSubtitle": "Handcrafted traditional Telangana ornaments, 91.6 KDM gold designs, and custom jewellery crafted to order in Shankar Ganj, Wanaparthy.",
+    "heroSubtitle": "Handcrafted traditional Telangana ornaments, custom gold and silver designs, and attentive jewellery services in Shankar Ganj, Wanaparthy.",
     "heroPrimaryCta": "Explore Catalogue",
     "heroSecondaryCta": "Enquire on WhatsApp",
     "typesTitle": "Shop by Jewellery Type",
@@ -60,7 +61,7 @@
     "bestsellersTitle": "Bestselling Designs",
     "bestsellersSubtitle": "Customer-favourite temple necklaces, diamond studs, and silver anklets.",
     "servicesTitle": "Custom Jewellery & Repair Services",
-    "servicesSubtitle": "Silver and 91.6 gold ornaments made to order with attentive repair, polishing, and resizing.",
+    "servicesSubtitle": "Gold and silver ornaments made to order with attentive repair, polishing, and resizing.",
     "servicesCta": "Discuss Custom Order",
     "aboutTitle": "A Legacy of Trust in Wanaparthy",
     "aboutBody": "Led by Pro. Kalvakolu Srinivas Chari beside Sai Hospital in Shankar Ganj, Srinivasa Jewellery & Works blends traditional Telugu goldsmithing with transparent craftsmanship.",
@@ -68,8 +69,8 @@
     "craftTitle": "Purity, Craftsmanship & Care",
     "craftSubtitle": "Built around honest weight guidance, intricate detailing, and personalized showroom consultation.",
     "craftPillars": {
-      "oneTitle": "91.6 Gold & Pure Silver",
-      "oneDesc": "Thoughtfully crafted gold, diamond, platinum, and silver pieces with clear specification transparency.",
+      "oneTitle": "Gold, Silver, Diamond & Platinum",
+      "oneDesc": "Thoughtfully crafted jewellery across five materials with clear specification transparency.",
       "twoTitle": "Made-to-Order Precision",
       "twoDesc": "Custom bridal suites, mangalsutras, and ceremonial silver tailored to your exact preferences.",
       "threeTitle": "Care & Repairs",
@@ -116,6 +117,7 @@
     "noResultsTitle": "No matching jewellery found",
     "noResultsDesc": "Try adjusting your search keywords or clearing active filters.",
     "sampleNotice": "Phase 2 Development Notice: Products and metal rates shown here are clearly marked sample fixtures for UI verification.",
+    "catalogueHeading": "Jewellery Catalogue",
     "priceOnEnquiry": "Price on Enquiry",
     "enquireWhatsApp": "Enquire on WhatsApp",
     "saveWishlist": "Save to Wishlist",
@@ -148,6 +150,8 @@
     "zoomOpen": "Open full-size image",
     "zoomClose": "Close image preview",
     "relatedTitle": "Related Creations",
+    "videoTitle": "Product Showcase Video",
+    "videoUnsupported": "Your browser does not support video playback.",
     "translationFallbackBanner": "Details for this item are currently displayed in English while the Telugu translation is awaiting review."
   },
   "wishlist": {
@@ -165,7 +169,7 @@
     "aboutTitle": "About Srinivasa Jewellery & Works",
     "aboutIntro": "Rooted in Wanaparthy, Telangana, Srinivasa Jewellery & Works serves families with authentic gold, silver, diamond, platinum, and festive jewellery craftsmanship.",
     "servicesTitle": "Custom Jewellery & Repair Services",
-    "servicesIntro": "From bespoke 91.6 gold bridal creations and ceremonial silverware to careful repairs, resizing, and polishing.",
+    "servicesIntro": "From bespoke gold bridal creations and ceremonial silverware to careful repairs, resizing, and polishing.",
     "contactTitle": "Contact & Showroom Location",
     "contactIntro": "Visit us in Shankar Ganj, Wanaparthy or reach us directly on WhatsApp and phone during business hours.",
     "privacyTitle": "Privacy Policy",

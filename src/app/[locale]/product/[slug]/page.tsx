@@ -9,6 +9,7 @@ import {
   getRelatedProducts,
 } from "@/features/catalogue/query";
 import { routing } from "@/i18n/routing";
+import { getPublicRobotsMeta } from "@/lib/seo";
 import type { AppLocale } from "@/types/locale";
 
 export function generateStaticParams() {
@@ -46,10 +47,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    robots:
-      typedLocale === "te" && !hasApprovedTelugu
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: getPublicRobotsMeta(typedLocale === "te" && !hasApprovedTelugu),
     alternates: {
       canonical: `/${typedLocale}/product/${slug}`,
       languages,

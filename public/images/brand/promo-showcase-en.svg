@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#2A1115"/>
+      <stop offset="65%" stop-color="#141210"/>
+      <stop offset="100%" stop-color="#0C0A09"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2D794"/>
+      <stop offset="50%" stop-color="#C5A059"/>
+      <stop offset="100%" stop-color="#8A6623"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="540" fill="url(#bg)"/>
+  <rect x="24" y="24" width="1152" height="492" rx="16" fill="none" stroke="url(#gold)" stroke-width="1.5" opacity="0.45"/>
+  <circle cx="600" cy="240" r="140" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.5"/>
+  <path d="M510 190 C520 315 680 315 690 190" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M530 202 C540 296 660 296 670 202" fill="none" stroke="url(#gold)" stroke-width="3.5" opacity="0.75"/>
+  <circle cx="600" cy="296" r="20" fill="#722F37" stroke="url(#gold)" stroke-width="4.5"/>
+  <circle cx="600" cy="296" r="7" fill="#FAF7F0" opacity="0.85"/>
+  <text x="600" y="425" text-anchor="middle" font-family="Georgia, serif" font-size="28" letter-spacing="5" fill="#C5A059">ARTISAN CRAFTSMANSHIP SHOWCASE</text>
+  <text x="600" y="462" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="2.5" fill="#FAF7F0" opacity="0.78">PROMOTIONAL POSTER PREVIEW • PHASE 2 SAMPLE</text>
+</svg>
