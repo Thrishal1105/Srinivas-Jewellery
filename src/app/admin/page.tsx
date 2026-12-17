@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminSignOutButton } from "@/components/admin/AdminSignOutButton";
 import { getAdminSessionContext } from "@/lib/auth/guard";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -53,6 +54,7 @@ export default async function AdminHomePage() {
           >
             Verify TOTP MFA
           </Link>
+          {session && <AdminSignOutButton />}
         </div>
       </div>
     </main>

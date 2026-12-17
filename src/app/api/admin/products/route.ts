@@ -25,7 +25,15 @@ export async function POST(request: Request) {
       { product: created },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (err) {
+    console.error(
+      "[api/admin/products POST]",
+      err && typeof err === "object" && "code" in err
+        ? `${String((err as { code?: unknown }).code)}: ${String((err as { message?: unknown }).message ?? "")}`
+        : err instanceof Error
+          ? err.message
+          : "unknown error",
+    );
     return apiErrorJson(500, "INTERNAL_ERROR", "Failed to create product.");
   }
 }

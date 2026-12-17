@@ -2,7 +2,7 @@
 
 A premium, bilingual (English & Telugu), catalogue-based jewellery discovery and WhatsApp enquiry platform for **Srinivas Jewellery & Works** (Wanaparthy, Telangana, India), developed by **AutomateZero** using Google Antigravity.
 
-> **Project Status:** Phase 3 — Backend, Database, Auth & Caching Implementation Complete (Pending Live Supabase SQL Execution & Phase 4 Approval; 6 versioned SQL migrations + production/dev seeds, single-owner `aal2` MFA auth guard, 11 public & admin API routes, Zod schemas, `unstable_cache`/`revalidateTag` invalidation, database-driven bilingual SSR/SSG catalogue + `sitemap.xml` + JSON-LD; `34/34` Vitest unit/integration tests, `14/14` Playwright + `axe-core` E2E tests, `99/99`-route production build, and `0`-vulnerability `npm audit` verified; pre-production `noindex` enabled by default).
+> **Project Status:** Phase 3 — Backend, Live Supabase Integration & Verification Complete (Live Dev Supabase `jxkpxtvyqkxfoynxzrkm.supabase.co` verified with `REQUIRE_LIVE_DB=true`: `22` tables + `3` views + seeded data, `e512569c-8073-4ae7-ba43-cab54137a001` single-owner `profiles` provisioned, `0007` authenticated column-grant hardening migration ready for SQL Editor + owner TOTP enrollment pending via `/admin/mfa-verify` + disposable DB backup/restore pending Postgres CLI/test DB; `37/37` Vitest unit/integration & live Supabase tests, `14/14` live Playwright + `axe-core` E2E tests, `102/102`-path production build, and `0`-vulnerability `npm audit` verified; pre-production `noindex` enabled by default).
 > **Authoritative Sources:** [AGENTS.md](./AGENTS.md), [docs/source-requirements.md](./docs/source-requirements.md), and [docs/owner-decisions.md](./docs/owner-decisions.md).
 
 ---

@@ -23,7 +23,9 @@ export default function AdminForgotPasswordPage() {
     const supabase = createSupabaseBrowserClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(
       email.trim(),
-      { redirectTo: `${window.location.origin}/admin/login` },
+      {
+        redirectTo: `${window.location.origin}/admin/auth/callback?next=/admin/reset-password`,
+      },
     );
 
     if (resetError) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { AdminSignOutButton } from "@/components/admin/AdminSignOutButton";
 import { Button } from "@/components/ui/button";
 
 export default function AdminMfaVerifyPage() {
@@ -125,6 +126,9 @@ export default function AdminMfaVerifyPage() {
             </Button>
           </form>
         )}
+        <div className="mt-4 flex justify-center">
+          <AdminSignOutButton />
+        </div>
       </div>
     </main>
   );

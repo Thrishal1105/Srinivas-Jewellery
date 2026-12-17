@@ -10,7 +10,15 @@ const ADMIN_PUBLIC_PATHS = new Set([
   "/admin/login",
   "/admin/forgot-password",
   "/admin/mfa-verify",
+  "/admin/auth/callback",
 ]);
+
+function adminRedirect(url: URL): NextResponse {
+  const res = NextResponse.redirect(url);
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
 
 async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname;
@@ -20,6 +28,10 @@ async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
 
   if (!isSupabaseConfigured()) {
     // Allow placeholder/login view in offline test environments without Supabase keys
+    return response;
+  }
+
+  if (pathname === "/admin/auth/callback") {
     return response;
   }
 
@@ -52,19 +64,19 @@ async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
     }
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/admin/login";
-    return NextResponse.redirect(loginUrl);
+    return adminRedirect(loginUrl);
   }
 
   const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   const isAal2 = aalData?.currentLevel === "aal2";
 
   if (!isAal2) {
-    if (pathname === "/admin/mfa-verify") {
+    if (pathname === "/admin/mfa-verify" || pathname === "/admin/reset-password") {
       return response;
     }
     const mfaUrl = request.nextUrl.clone();
     mfaUrl.pathname = "/admin/mfa-verify";
-    return NextResponse.redirect(mfaUrl);
+    return adminRedirect(mfaUrl);
   }
 
   const { data: profile } = await supabase
@@ -77,14 +89,14 @@ async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/admin/login";
     loginUrl.searchParams.set("error", "forbidden");
-    return NextResponse.redirect(loginUrl);
+    return adminRedirect(loginUrl);
   }
 
   if (isAuthPage) {
     const adminUrl = request.nextUrl.clone();
     adminUrl.pathname = "/admin";
     adminUrl.search = "";
-    return NextResponse.redirect(adminUrl);
+    return adminRedirect(adminUrl);
   }
 
   return response;
