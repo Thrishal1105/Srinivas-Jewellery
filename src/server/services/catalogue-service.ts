@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { getAdminSessionContext } from "@/lib/auth/guard";
@@ -176,18 +177,38 @@ export async function queryCatalogueService(
 ): Promise<CatalogueQueryResult> {
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(48, Math.max(1, params.limit ?? DEFAULT_CATALOGUE_PAGE_SIZE));
+  const normalizedKey = JSON.stringify({
+    locale: params.locale ?? "en",
+    q: params.q?.trim() || null,
+    material: params.material || null,
+    category: params.category || null,
+    collection: params.collection || null,
+    purity: params.purity || null,
+    weightMin: params.weightMin ?? null,
+    weightMax: params.weightMax ?? null,
+    occasion: params.occasion || null,
+    availability: params.availability || null,
+    sort: params.sort ?? "newest",
+    page,
+    limit,
+  });
 
   return withDevFixtureFallback(
-    async () => {
-      const { items, total } = await dbQueryCatalogue({ ...params, page, limit });
-      return {
-        items,
-        total,
-        page,
-        limit,
-        hasMore: page * limit < total,
-      };
-    },
+    async () =>
+      unstable_cache(
+        async () => {
+          const { items, total } = await dbQueryCatalogue({ ...params, page, limit });
+          return {
+            items,
+            total,
+            page,
+            limit,
+            hasMore: page * limit < total,
+          };
+        },
+        [`catalogue:query:${normalizedKey}`],
+        { tags: [CACHE_TAGS.catalogue], revalidate: 120 },
+      )(),
     () => querySampleCatalogue({ ...params, page, limit }),
   );
 }
@@ -223,6 +244,20 @@ export type ProductDetailResolution =
   | { kind: "redirect"; newSlug: string }
   | { kind: "not_found" };
 
+const resolvePublicProductMemo = cache(
+  async (slug: string): Promise<ProductDetailResolution> => {
+    const product = await getCachedProductBySlug(slug);
+    if (product) {
+      return { kind: "found", product, isPreview: false };
+    }
+    const redirectSlug = await dbGetSlugRedirect("product", slug);
+    if (redirectSlug) {
+      return { kind: "redirect", newSlug: redirectSlug };
+    }
+    return { kind: "not_found" };
+  },
+);
+
 export async function resolveProductDetailService(
   slug: string,
   options?: { preview?: boolean },
@@ -253,17 +288,7 @@ export async function resolveProductDetailService(
   }
 
   return withDevFixtureFallback<ProductDetailResolution>(
-    async () => {
-      const product = await getCachedProductBySlug(slug);
-      if (product) {
-        return { kind: "found", product, isPreview: false };
-      }
-      const redirectSlug = await dbGetSlugRedirect("product", slug);
-      if (redirectSlug) {
-        return { kind: "redirect", newSlug: redirectSlug };
-      }
-      return { kind: "not_found" };
-    },
+    () => resolvePublicProductMemo(slug),
     () => {
       const product = getSampleProductBySlug(slug);
       return product
@@ -282,37 +307,45 @@ export async function getRelatedProductsService(
   }
 
   return withDevFixtureFallback(
-    async () => {
-      const { items } = await dbQueryCatalogue({
-        locale: "en",
-        category: product.categorySlug,
-        limit: limit + 2,
-        page: 1,
-        sort: "featured",
-      });
-      const filtered = items.filter((p) => p.id !== product.id);
-      if (filtered.length >= limit) {
-        return filtered.slice(0, limit);
-      }
+    () =>
+      unstable_cache(
+        async () => {
+          const { items } = await dbQueryCatalogue({
+            locale: "en",
+            category: product.categorySlug,
+            limit: limit + 2,
+            page: 1,
+            sort: "featured",
+          });
+          const filtered = items.filter((p) => p.id !== product.id);
+          if (filtered.length >= limit) {
+            return filtered.slice(0, limit);
+          }
 
-      const fallback = await dbQueryCatalogue({
-        locale: "en",
-        material: product.materialSlug,
-        limit: limit + 2,
-        page: 1,
-        sort: "newest",
-      });
-      const seen = new Set(filtered.map((f) => f.id));
-      seen.add(product.id);
-      for (const cand of fallback.items) {
-        if (!seen.has(cand.id)) {
-          filtered.push(cand);
-          seen.add(cand.id);
-        }
-        if (filtered.length >= limit) break;
-      }
-      return filtered.slice(0, limit);
-    },
+          const fallback = await dbQueryCatalogue({
+            locale: "en",
+            material: product.materialSlug,
+            limit: limit + 2,
+            page: 1,
+            sort: "newest",
+          });
+          const seen = new Set(filtered.map((f) => f.id));
+          seen.add(product.id);
+          for (const cand of fallback.items) {
+            if (!seen.has(cand.id)) {
+              filtered.push(cand);
+              seen.add(cand.id);
+            }
+            if (filtered.length >= limit) break;
+          }
+          return filtered.slice(0, limit);
+        },
+        [`catalogue:related:${product.id}:${product.categorySlug}:${product.materialSlug}:${limit}`],
+        {
+          tags: [CACHE_TAGS.catalogue, CACHE_TAGS.product(product.slug)],
+          revalidate: 300,
+        },
+      )(),
     () => getSampleRelatedProducts(product, limit),
   );
 }

@@ -142,10 +142,18 @@ describe("Admin Auth, TOTP MFA (AAL2) & Preview Security", () => {
   it("handles auth callback errors/missing tokens cleanly with noindex/no-store and supports same-origin logout", async () => {
     const expiredReq = new NextRequest(
       "http://localhost:3000/admin/auth/callback?error_code=otp_expired",
+      {
+        headers: {
+          host: "localhost:3000",
+          "x-forwarded-host": "evil.attacker.example",
+        },
+      },
     );
     const expiredRes = await authCallbackGet(expiredReq);
     expect(expiredRes.status).toBe(307);
-    expect(expiredRes.headers.get("location")).toContain("/admin/login?error=recovery_expired");
+    const expiredLoc = expiredRes.headers.get("location") ?? "";
+    expect(expiredLoc).not.toContain("evil.attacker.example");
+    expect(expiredLoc).toContain("/admin/login?error=recovery_expired");
     expect(expiredRes.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(expiredRes.headers.get("cache-control")).toBe("no-store");
 

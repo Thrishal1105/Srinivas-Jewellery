@@ -42,20 +42,23 @@
 
 ## Phase 3 — Backend Development (`prompts/03-backend.md`)
 - [x] Configure Supabase client (`@supabase/ssr`, `@supabase/supabase-js`, `server-only`) with `REQUIRE_LIVE_DB=true` enforcement verified
-- [x] Create and verify versioned SQL migrations (`0001`–`0008`, including `0007_harden_authenticated_column_grants.sql` and `0008_lock_parent_product_media_trigger.sql`) for 21 core tables + `slug_redirects`, constraints, triggers (concurrent-safe max 5 images via `FOR UPDATE`, single primary, max 1 video, composite resource-type FK, `updated_at`), and indexes on dev Supabase, plus `supabase/rollbacks/rollback_all.sql`, `supabase/seed.sql`, and idempotent `supabase/seed.dev.sql`
-- [x] Verify live PostgreSQL RLS policies (`is_verified_owner()`), `WITH (security_invoker = true)` public views, `anon` & `authenticated` (`0007`) column-level `GRANT` restrictions (`42501` blocking internal fields for non-owners and AAL1), and single-owner `profiles` partial unique index (`23505`)
-- [x] Provision confirmed owner profile (`e512569c-8073-4ae7-ba43-cab54137a001` / `thrishalnani@gmail.com`) and verify single-owner Supabase Auth, TOTP MFA enforcement (`aal2`), CSRF origin checks, `/api/admin/logout`, `/admin/auth/callback`, `/admin/reset-password`, `/admin/login`, `/admin/mfa-verify`, `/admin/forgot-password`, and `src/proxy.ts`
+- [x] Create and verify versioned SQL migrations (`0001`–`0009`, including `0007_harden_authenticated_column_grants.sql`, `0008_lock_parent_product_media_trigger.sql`, and `0009_catalogue_performance_rpc.sql`) for 21 core tables + `slug_redirects`, constraints, triggers (concurrent-safe max 5 images via `FOR UPDATE`, single primary, max 1 video, composite resource-type FK, `updated_at`), DB search/filter/sort RPC (`fn_search_published_product_ids`), and indexes on dev Supabase, plus `supabase/rollbacks/rollback_all.sql`, `supabase/seed.sql`, and idempotent `supabase/seed.dev.sql`
+- [x] Verify live PostgreSQL RLS policies (`is_verified_owner()`), `WITH (security_invoker = true)` public views, `anon` & `authenticated` (`0007`/`0009`) column-level & write-privilege restrictions (`42501` blocking internal fields for non-owners and AAL1; `0` anon write privileges), and single-owner `profiles` partial unique index (`23505`)
+- [x] Provision confirmed owner profile (`e512569c-8073-4ae7-ba43-cab54137a001` / `thrishalnani@gmail.com`) and verify single-owner Supabase Auth, TOTP MFA enforcement (`aal2`), CSRF origin checks, trusted callback host validation, `token_hash` + PKCE recovery (`forgot-password` -> callback -> `reset-password`), `/api/admin/logout`, `/admin/login`, `/admin/mfa-verify`, and `src/proxy.ts`
 - [x] Implement `src/server/repositories/*`, `src/server/services/*`, `src/server/mappers/public-product-dto.ts`, and Zod validation schemas (`src/lib/validation/*`)
 - [x] Implement & verify public & admin Route Handlers (`/api/products`, `/api/products/[slug]`, `/api/search` rate-limited `429`, `/api/categories`, `/api/collections`, `/api/metal-rates`, `/api/admin/*`)
-- [x] Implement & verify Next.js `unstable_cache` / `revalidateTag` targeted cache invalidation (`src/server/cache.ts`)
+- [x] Implement & verify Next.js `unstable_cache` / `React.cache` / `revalidateTag` targeted cache invalidation (`src/server/cache.ts`) and uncached `?preview=1` owner previews (`no-store`)
 - [x] Replace frontend sample data with live DB queries (`REQUIRE_LIVE_DB=true`), `slug_redirects` `301` (`permanentRedirect`), `?preview=1` `aal2` gate (`404` for unauthorized/AAL1), JSON-LD, and `src/app/sitemap.ts`
-- [x] Run ESLint, TypeScript, Vitest (`37/37` incl. live Supabase tests), live HTTP security/preview/cache suite, Playwright + `axe-core` (`14/14`), production build (`102/102`), DB latency/cache investigation, 3-pass Lighthouse medians, and `npm audit` (`0` vulnerabilities)
-- [ ] Complete interactive manual owner TOTP enrollment + recovery walkthrough (`thrishalnani@gmail.com` currently `factors: []` after first `aal1` login)
-- [ ] Approve installing database tools (`psql` / `pg_dump` / `supabase` CLI) and providing a disposable DB/schema for migration-history reconciliation and backup/restore verification via `DATABASE_URL`
+- [x] Install PostgreSQL 17.12 CLI tools (`psql`/`pg_dump`/`pg_restore`) + Supabase CLI (`3.6.0`), reconcile remote migration history (`0001`–`0009` applied), and complete isolated disposable-DB (`sjw_restore_verify`) backup/restore verification
+- [x] Complete permanent owner manual authentication, Forgot Password email recovery, old-password rejection, new-password login, TOTP MFA enrollment, verified `aal2` admin session (`"Owner Session (TOTP AAL2)"`), and sign-out testing
+- [x] Verify DB-level filtering/search/pagination + caching backend performance improvements (`/en/jewellery` `5,725.78 ms` -> `66.01 ms` warm, PDP `3,112.09 ms` -> `45.74 ms` warm)
+- [x] Run ESLint (`0` warnings), TypeScript (`0` errors), Vitest (`38/38` incl. live Supabase tests), live HTTP auth/preview/`token_hash`/cache suite, Playwright + `axe-core` (`14/14`), production build (`102/102`), and `npm audit` (`0` vulnerabilities)
 - [ ] Obtain user approval to close Phase 3 and begin Phase 4
 
 ## Phase 4 — Admin Panel (`prompts/04-admin-panel.md`)
 - [ ] Build English-only responsive `/admin` shell + Login + TOTP MFA flow
+  - Hide Owner Sign In and Verify TOTP MFA links/buttons when an `aal2` verified owner session is active
+  - Improve Sign Out button text contrast in admin header/toolbar
 - [ ] Implement Module 1: Dashboard (inventory stats + audit feed)
 - [ ] Implement Module 2: Product Management (CRUD, dynamic specs, 5-image reorder/primary, preview, publish/archive/restore, bulk actions)
 - [ ] Implement Modules 3–5: Material, Category (mega menu images + attribute bindings), Collection Management

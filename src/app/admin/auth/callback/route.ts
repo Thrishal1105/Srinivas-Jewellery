@@ -10,13 +10,48 @@ const ALLOWED_ADMIN_NEXT_PATHS = new Set([
   "/admin/login",
 ]);
 
+function isTrustedOrigin(originCandidate: string, request: NextRequest): boolean {
+  try {
+    const parsed = new URL(originCandidate);
+    const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (configuredSite) {
+      const siteOrigin = new URL(configuredSite).origin;
+      if (parsed.origin === siteOrigin) return true;
+    }
+    if (parsed.origin === request.nextUrl.origin) {
+      return true;
+    }
+    if (
+      process.env.NODE_ENV !== "production" &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+      (parsed.protocol === "http:" || parsed.protocol === "https:")
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 function getRequestOrigin(request: NextRequest): string {
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   const proto =
     request.headers.get("x-forwarded-proto") ??
     request.nextUrl.protocol.replace(":", "");
-  if (host) {
-    return `${proto}://${host}`;
+  if (host && /^[a-z0-9.-]+(:[0-9]{1,5})?$/i.test(host)) {
+    const candidate = `${proto}://${host}`;
+    if (isTrustedOrigin(candidate, request)) {
+      return candidate;
+    }
+  }
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configuredSite) {
+    try {
+      return new URL(configuredSite).origin;
+    } catch {
+      // Fallback to Next request origin
+    }
   }
   return request.nextUrl.origin;
 }

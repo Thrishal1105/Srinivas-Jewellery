@@ -50,6 +50,10 @@ describe("SQL Migrations, RLS Hardening & JSON-LD Contracts", () => {
     expect(sqlAll).toContain("fn_enforce_max_5_product_images");
     expect(sqlAll).toContain("FOR UPDATE;");
     expect(sqlAll).toContain("fk_product_media_resource_type");
+    expect(sqlAll).toContain("fn_search_published_product_ids");
+    expect(sqlAll).toContain(
+      "REVOKE INSERT, UPDATE, DELETE, TRUNCATE, TRIGGER ON ALL TABLES IN SCHEMA public FROM anon;",
+    );
     expect(sqlAll).toContain("REVOKE SELECT ON public.products, public.media_library, public.metal_rates FROM anon;");
     expect(sqlAll).toContain("REVOKE SELECT ON public.products, public.media_library, public.metal_rates FROM authenticated;");
     expect(sqlAll).toContain("WITH (security_invoker = true)");

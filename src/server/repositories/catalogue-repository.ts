@@ -13,7 +13,6 @@ import type {
   ProductMediaItem,
   ProductSpecification,
 } from "@/types/catalogue";
-import type { AppLocale } from "@/types/locale";
 
 export function escapeIlikePattern(raw: string): string {
   return raw.replace(/[\\%_]/g, (ch) => `\\${ch}`);
@@ -46,8 +45,8 @@ interface RawProductRow {
     locale: "en" | "te";
     title: string;
     description: string | null;
-    seo_title: string | null;
-    seo_description: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
     is_approved: boolean;
   }>;
   product_media: Array<{
@@ -59,10 +58,10 @@ interface RawProductRow {
     alt_text_override_te: string | null;
     public_media_library: RawMediaEmbed | null;
   }>;
-  product_collections: Array<{
+  product_collections?: Array<{
     collections: { slug: string } | null;
   }>;
-  product_attributes: Array<{
+  product_attributes?: Array<{
     value_text: string | null;
     value_numeric: number | null;
     value_boolean: boolean | null;
@@ -77,7 +76,35 @@ interface RawProductRow {
   }>;
 }
 
-const PUBLIC_PRODUCT_SELECT = `
+const CARD_PRODUCT_SELECT = `
+  id,
+  sku,
+  slug,
+  occasion,
+  purity_code,
+  weight_grams,
+  availability_status,
+  is_featured,
+  is_bestseller,
+  status,
+  is_archived,
+  published_at,
+  materials!inner ( slug ),
+  categories!inner ( slug ),
+  product_translations ( locale, title, description, is_approved ),
+  product_media (
+    media_id,
+    media_role,
+    is_primary,
+    sort_order,
+    alt_text_override_en,
+    alt_text_override_te,
+    public_media_library!product_media_media_id_fkey ( id, secure_url, resource_type, alt_text_en, alt_text_te )
+  ),
+  product_collections ( collections ( slug ) )
+`;
+
+const DETAIL_PRODUCT_SELECT = `
   id,
   sku,
   slug,
@@ -292,10 +319,76 @@ export async function dbQueryCatalogue(
   const supabase = createSupabasePublicClient();
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(48, Math.max(1, params.limit ?? 24));
+  const offset = (page - 1) * limit;
+
+  const useSearchRpc = Boolean(
+    params.collection || (params.q && params.q.trim().length > 0) || params.sort === "name_asc",
+  );
+
+  if (useSearchRpc) {
+    const { data: rpcRows, error: rpcError } = await supabase.rpc(
+      "fn_search_published_product_ids",
+      {
+        p_material_slug: params.material ?? null,
+        p_category_slug: params.category ?? null,
+        p_collection_slug: params.collection ?? null,
+        p_purity: params.purity ?? null,
+        p_weight_min:
+          typeof params.weightMin === "number" && !Number.isNaN(params.weightMin)
+            ? params.weightMin
+            : null,
+        p_weight_max:
+          typeof params.weightMax === "number" && !Number.isNaN(params.weightMax)
+            ? params.weightMax
+            : null,
+        p_occasion: params.occasion ?? null,
+        p_availability: params.availability ?? null,
+        p_q: params.q?.trim() || null,
+        p_locale: params.locale ?? "en",
+        p_sort: params.sort ?? "newest",
+        p_limit: limit,
+        p_offset: offset,
+      },
+    );
+
+    if (rpcError) throw rpcError;
+    const typedRpc = (rpcRows ?? []) as Array<{
+      product_id: string;
+      total_count: number | string;
+    }>;
+
+    if (typedRpc.length === 0) {
+      return { items: [], total: 0 };
+    }
+
+    const total = Number(typedRpc[0]!.total_count ?? 0);
+    const orderedIds = typedRpc.map((r) => r.product_id);
+
+    const { data: cardRows, error: cardError } = await supabase
+      .from("products")
+      .select(CARD_PRODUCT_SELECT)
+      .in("id", orderedIds)
+      .eq("status", "published")
+      .eq("is_archived", false);
+
+    if (cardError) throw cardError;
+    const mappedById = new Map(
+      ((cardRows ?? []) as unknown as RawProductRow[])
+        .map(mapRawProduct)
+        .map((item) => [item.id, item]),
+    );
+
+    return {
+      items: orderedIds
+        .map((id) => mappedById.get(id))
+        .filter((item): item is ProductItem => Boolean(item)),
+      total,
+    };
+  }
 
   let query = supabase
     .from("products")
-    .select(PUBLIC_PRODUCT_SELECT, { count: "exact" })
+    .select(CARD_PRODUCT_SELECT, { count: "exact" })
     .eq("status", "published")
     .eq("is_archived", false);
 
@@ -321,7 +414,6 @@ export async function dbQueryCatalogue(
     query = query.eq("availability_status", params.availability);
   }
 
-  // Deterministic ordering
   if (params.sort === "featured") {
     query = query
       .order("is_featured", { ascending: false })
@@ -333,67 +425,12 @@ export async function dbQueryCatalogue(
       .order("id", { ascending: false });
   }
 
-  // When collection or search or localized name_asc is requested, fetch bounded set & filter/sort cleanly
-  const needsInMemoryFilter = Boolean(params.collection || params.q || params.sort === "name_asc");
-  if (!needsInMemoryFilter) {
-    const start = (page - 1) * limit;
-    const end = start + limit - 1;
-    query = query.range(start, end);
-  } else {
-    query = query.limit(500);
-  }
+  query = query.range(offset, offset + limit - 1);
 
   const { data, error, count } = await query;
   if (error) throw error;
 
-  let items = ((data ?? []) as unknown as RawProductRow[]).map(mapRawProduct);
-
-  if (params.collection) {
-    items = items.filter((item) => item.collectionSlugs.includes(params.collection!));
-  }
-
-  if (params.q && params.q.trim().length > 0) {
-    const qLower = params.q.trim().toLowerCase();
-    items = items.filter((item) => {
-      const hay = [
-        item.sku,
-        item.title.en,
-        item.title.te ?? "",
-        item.description.en,
-        item.description.te ?? "",
-        item.materialSlug,
-        item.categorySlug,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(qLower);
-    });
-    // Boost exact/prefix SKU matches
-    items.sort((a, b) => {
-      const aSku = a.sku.toLowerCase().startsWith(qLower) ? 1 : 0;
-      const bSku = b.sku.toLowerCase().startsWith(qLower) ? 1 : 0;
-      return bSku - aSku;
-    });
-  }
-
-  if (params.sort === "name_asc") {
-    const loc: AppLocale = params.locale ?? "en";
-    items.sort((a, b) => {
-      const nameA = (loc === "te" && a.title.te ? a.title.te : a.title.en);
-      const nameB = (loc === "te" && b.title.te ? b.title.te : b.title.en);
-      return nameA.localeCompare(nameB, loc);
-    });
-  }
-
-  if (needsInMemoryFilter) {
-    const total = items.length;
-    const start = (page - 1) * limit;
-    return {
-      items: items.slice(start, start + limit),
-      total,
-    };
-  }
-
+  const items = ((data ?? []) as unknown as RawProductRow[]).map(mapRawProduct);
   return {
     items,
     total: count ?? items.length,
@@ -405,7 +442,7 @@ export async function dbGetProductsByIds(ids: string[]): Promise<ProductItem[]> 
   const supabase = createSupabasePublicClient();
   const { data, error } = await supabase
     .from("products")
-    .select(PUBLIC_PRODUCT_SELECT)
+    .select(CARD_PRODUCT_SELECT)
     .in("id", ids)
     .eq("status", "published")
     .eq("is_archived", false);
@@ -424,7 +461,7 @@ export async function dbGetProductBySlug(
 
   let query = client
     .from("products")
-    .select(PUBLIC_PRODUCT_SELECT)
+    .select(DETAIL_PRODUCT_SELECT)
     .eq("slug", slug);
 
   if (!options?.allowUnpublished) {

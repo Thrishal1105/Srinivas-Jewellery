@@ -335,10 +335,11 @@ describe.runIf(shouldRunLive)("Live Supabase Integration, Security, CRUD & Perfo
     });
     expect(nonOwnerSignInErr).toBeNull();
 
-    const { data: noFactor } = await nonOwnerClient.auth.mfa.enroll({
+    const { data: noFactor, error: noEnrollErr } = await nonOwnerClient.auth.mfa.enroll({
       factorType: "totp",
       friendlyName: "NonOwner Test",
     });
+    expect(noEnrollErr).toBeNull();
     expect(noFactor?.id).toBeTruthy();
     await nonOwnerClient.auth.mfa.challengeAndVerify({
       factorId: noFactor!.id,
