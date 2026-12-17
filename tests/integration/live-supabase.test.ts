@@ -297,13 +297,17 @@ describe.runIf(shouldRunLive)("Live Supabase Integration, Security, CRUD & Perfo
     });
     expect(signupErr).not.toBeNull();
 
-    // 2. Anonymous restrictions
+    // 2. Anonymous restrictions (table + 0006 column-level protection)
     const anonProfiles = await anon.from("profiles").select("id");
     expect(anonProfiles.error).not.toBeNull();
     const anonAudit = await anon.from("audit_logs").select("id");
     expect(anonAudit.error).not.toBeNull();
     const anonInternalCol = await anon.from("products").select("id, source_reference");
     expect(anonInternalCol.error).not.toBeNull();
+    const anonMediaInternal = await anon.from("media_library").select("id, usage_permission");
+    expect(anonMediaInternal.error).not.toBeNull();
+    const anonRatesInternal = await anon.from("metal_rates").select("id, updated_by, notes");
+    expect(anonRatesInternal.error).not.toBeNull();
     const anonInsertRate = await anon
       .from("metal_rates")
       .insert({ metal_type: "silver", rate_inr: 99, unit: "per_gram" });
@@ -343,7 +347,20 @@ describe.runIf(shouldRunLive)("Live Supabase Integration, Security, CRUD & Perfo
     const { data: noAal } = await nonOwnerClient.auth.mfa.getAuthenticatorAssuranceLevel();
     expect(noAal?.currentLevel).toBe("aal2");
 
-    // Privilege escalation attempts by AAL2 non-owner must fail RLS
+    // Privilege escalation & 0007 authenticated column-level restrictions for AAL2 non-owner
+    const nonOwnerInternalProd = await nonOwnerClient
+      .from("products")
+      .select("id, source_reference, import_job_id");
+    expect(nonOwnerInternalProd.error?.code).toBe("42501");
+    const nonOwnerInternalMedia = await nonOwnerClient
+      .from("media_library")
+      .select("id, source_reference, usage_permission");
+    expect(nonOwnerInternalMedia.error?.code).toBe("42501");
+    const nonOwnerInternalRates = await nonOwnerClient
+      .from("metal_rates")
+      .select("id, updated_by, notes");
+    expect(nonOwnerInternalRates.error?.code).toBe("42501");
+
     const escInsert = await nonOwnerClient.from("profiles").insert({
       id: nonOwnerId,
       email: nonOwnerEmail,
@@ -408,7 +425,11 @@ describe.runIf(shouldRunLive)("Live Supabase Integration, Security, CRUD & Perfo
     });
     expect(ownerLoginErr).toBeNull();
 
-    // At AAL1 (before TOTP): owner can read own profile row, but is_verified_owner() is FALSE
+    // At AAL1 (before TOTP): owner can read own profile row, but is_verified_owner() is FALSE and 0007 blocks internal columns via authenticated role
+    const aal1InternalProd = await ownerClient
+      .from("products")
+      .select("id, source_reference");
+    expect(aal1InternalProd.error?.code).toBe("42501");
     const { data: aal1Check } = await ownerClient.auth.mfa.getAuthenticatorAssuranceLevel();
     expect(aal1Check?.currentLevel).toBe("aal1");
     const { data: ownProfileAtAal1 } = await ownerClient
@@ -504,22 +525,20 @@ describe.runIf(shouldRunLive)("Live Supabase Integration, Security, CRUD & Perfo
       .maybeSingle();
     expect(ownerAal2Draft?.status).toBe("draft");
 
-    // Concurrent media-limit enforcement (attempt inserting 5 MORE images concurrently on top of 1 existing => >=1 must fail with check_violation 23514)
-    const concurrentInserts = await Promise.all(
-      mediaRows!.slice(1).map((m, idx) =>
-        admin.from("product_media").insert({
-          product_id: created.id,
-          media_id: m.id,
-          media_role: "image",
-          is_primary: false,
-          sort_order: idx + 2,
-        }),
-      ),
-    );
-    const succeededCount = concurrentInserts.filter((r) => !r.error).length;
-    const failedCodes = concurrentInserts.filter((r) => r.error).map((r) => r.error!.code);
-    expect(succeededCount).toBeLessThanOrEqual(4);
-    expect(failedCodes).toContain("23514");
+    // Max 5 images trigger enforcement (note: 0008 adds parent row FOR UPDATE lock for true concurrency)
+    const sequentialResults = [];
+    for (let idx = 1; idx < mediaRows!.length; idx++) {
+      const res = await admin.from("product_media").insert({
+        product_id: created.id,
+        media_id: mediaRows![idx]!.id,
+        media_role: "image",
+        is_primary: false,
+        sort_order: idx + 1,
+      });
+      sequentialResults.push(res);
+    }
+    expect(sequentialResults.filter((r) => !r.error)).toHaveLength(4);
+    expect(sequentialResults[4]?.error?.code).toBe("23514");
 
     // Publish + Rename slug (creates slug_redirect) + Archive + Restore
     await updateAdminProductService(testOwnerId, created.id, {

@@ -4,15 +4,31 @@
 
 BEGIN;
 
--- Sample Metal Rates
-INSERT INTO public.metal_rates (metal_type, rate_inr, unit, recorded_at, notes) VALUES ('gold_22k', 7180, 'per_gram', '2026-12-14T10:30:00+05:30', 'Sample Phase 3 dev rate');
-INSERT INTO public.metal_rates (metal_type, rate_inr, unit, recorded_at, notes) VALUES ('gold_24k', 7830, 'per_gram', '2026-12-14T10:30:00+05:30', 'Sample Phase 3 dev rate');
-INSERT INTO public.metal_rates (metal_type, rate_inr, unit, recorded_at, notes) VALUES ('silver', 96, 'per_gram', '2026-12-14T10:30:00+05:30', 'Sample Phase 3 dev rate');
+-- Sample Metal Rates (idempotent even when initial rows already exist)
+INSERT INTO public.metal_rates (id, metal_type, rate_inr, unit, recorded_at, notes)
+SELECT '91000000-0000-4000-8000-000000000001', 'gold_22k', 7180, 'per_gram', '2026-12-14T10:30:00+05:30', 'Sample Phase 3 dev rate'
+WHERE NOT EXISTS (SELECT 1 FROM public.metal_rates WHERE metal_type = 'gold_22k' AND recorded_at = '2026-12-14T10:30:00+05:30');
 
--- Sample Placeholder Reviews (marked Sample Placeholder)
-INSERT INTO public.reviews (customer_name, rating, review_text_en, review_text_te, source, permission_verified, is_approved, reviewed_at, display_order) VALUES ('Sample Placeholder — Customer A', 5, 'Sample review placeholder: Custom 22K (916) bridal necklace and bangle crafting delivered with attentive finishing in Wanaparthy. Genuine owner-verified reviews will replace placeholders before launch.', 'నమూనా సమీక్ష: వనపర్తిలో ఆర్డర్ పై చేసిన 22K (916) పెళ్లి హారం మరియు గాజుల నైపుణ్యం చాలా బాగుంది (ప్రయోగ నమూనా).', 'Sample Placeholder', true, true, '2026-11-10', 1);
-INSERT INTO public.reviews (customer_name, rating, review_text_en, review_text_te, source, permission_verified, is_approved, reviewed_at, display_order) VALUES ('Sample Placeholder — Customer B', 5, 'Sample review placeholder: Transparent gold weight explanation and prompt jewellery repair service. Replace with verified Google Reviews prior to Phase 7.', 'నమూనా సమీక్ష: బంగారు బరువు మరియు మరమ్మత్తు సేవలపై స్పష్టమైన వివరణ లభించింది (ప్రయోగ నమూనా).', 'Sample Placeholder', true, true, '2026-11-22', 2);
-INSERT INTO public.reviews (customer_name, rating, review_text_en, review_text_te, source, permission_verified, is_approved, reviewed_at, display_order) VALUES ('Sample Placeholder — Customer C', 5, 'Sample review placeholder: Wide silver anklets selection and warm customer service near Shankar Ganj.', 'నమూనా సమీక్ష: శంకర్ గంజ్ వద్ద విస్తృతమైన వెండి పట్టీల సేకరణ అందుబాటులో ఉంది (ప్రయోగ నమూనా).', 'Sample Placeholder', true, true, '2026-12-01', 3);
+INSERT INTO public.metal_rates (id, metal_type, rate_inr, unit, recorded_at, notes)
+SELECT '91000000-0000-4000-8000-000000000002', 'gold_24k', 7830, 'per_gram', '2026-12-14T10:30:00+05:30', 'Sample Phase 3 dev rate'
+WHERE NOT EXISTS (SELECT 1 FROM public.metal_rates WHERE metal_type = 'gold_24k' AND recorded_at = '2026-12-14T10:30:00+05:30');
+
+INSERT INTO public.metal_rates (id, metal_type, rate_inr, unit, recorded_at, notes)
+SELECT '91000000-0000-4000-8000-000000000003', 'silver', 96, 'per_gram', '2026-12-14T10:30:00+05:30', 'Sample Phase 3 dev rate'
+WHERE NOT EXISTS (SELECT 1 FROM public.metal_rates WHERE metal_type = 'silver' AND recorded_at = '2026-12-14T10:30:00+05:30');
+
+-- Sample Placeholder Reviews (marked Sample Placeholder; idempotent)
+INSERT INTO public.reviews (id, customer_name, rating, review_text_en, review_text_te, source, permission_verified, is_approved, reviewed_at, display_order)
+SELECT '92000000-0000-4000-8000-000000000001', 'Sample Placeholder — Customer A', 5, 'Sample review placeholder: Custom 22K (916) bridal necklace and bangle crafting delivered with attentive finishing in Wanaparthy. Genuine owner-verified reviews will replace placeholders before launch.', 'నమూనా సమీక్ష: వనపర్తిలో ఆర్డర్ పై చేసిన 22K (916) పెళ్లి హారం మరియు గాజుల నైపుణ్యం చాలా బాగుంది (ప్రయోగ నమూనా).', 'Sample Placeholder', true, true, '2026-11-10', 1
+WHERE NOT EXISTS (SELECT 1 FROM public.reviews WHERE customer_name = 'Sample Placeholder — Customer A');
+
+INSERT INTO public.reviews (id, customer_name, rating, review_text_en, review_text_te, source, permission_verified, is_approved, reviewed_at, display_order)
+SELECT '92000000-0000-4000-8000-000000000002', 'Sample Placeholder — Customer B', 5, 'Sample review placeholder: Transparent gold weight explanation and prompt jewellery repair service. Replace with verified Google Reviews prior to Phase 7.', 'నమూనా సమీక్ష: బంగారు బరువు మరియు మరమ్మత్తు సేవలపై స్పష్టమైన వివరణ లభించింది (ప్రయోగ నమూనా).', 'Sample Placeholder', true, true, '2026-11-22', 2
+WHERE NOT EXISTS (SELECT 1 FROM public.reviews WHERE customer_name = 'Sample Placeholder — Customer B');
+
+INSERT INTO public.reviews (id, customer_name, rating, review_text_en, review_text_te, source, permission_verified, is_approved, reviewed_at, display_order)
+SELECT '92000000-0000-4000-8000-000000000003', 'Sample Placeholder — Customer C', 5, 'Sample review placeholder: Wide silver anklets selection and warm customer service near Shankar Ganj.', 'నమూనా సమీక్ష: శంకర్ గంజ్ వద్ద విస్తృతమైన వెండి పట్టీల సేకరణ అందుబాటులో ఉంది (ప్రయోగ నమూనా).', 'Sample Placeholder', true, true, '2026-12-01', 3
+WHERE NOT EXISTS (SELECT 1 FROM public.reviews WHERE customer_name = 'Sample Placeholder — Customer C');
 
 -- Product 1: SJW-GLD-001
 INSERT INTO public.products (id, sku, slug, material_id, category_id, occasion, purity_code, weight_grams, availability_status, is_featured, is_bestseller, status, is_archived, source_reference, published_at) VALUES ('80000000-0000-4000-8000-000000000001', 'SJW-GLD-001', 'lakshmi-temple-gold-haram', (SELECT id FROM public.materials WHERE slug = 'gold'), (SELECT id FROM public.categories WHERE slug = 'necklaces'), 'bridal', '22K', 54.8, 'in_stock', true, true, 'published', false, 'phase3_dev_fixture', '2026-12-10T10:00:00Z') ON CONFLICT (sku) DO NOTHING;
