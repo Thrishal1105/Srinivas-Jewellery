@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabasePublicConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 
 const ALLOWED_ADMIN_NEXT_PATHS = new Set([
   "/admin",
@@ -10,45 +10,122 @@ const ALLOWED_ADMIN_NEXT_PATHS = new Set([
   "/admin/login",
 ]);
 
+function getRequestOrigin(request: NextRequest): string {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto =
+    request.headers.get("x-forwarded-proto") ??
+    request.nextUrl.protocol.replace(":", "");
+  if (host) {
+    return `${proto}://${host}`;
+  }
+  return request.nextUrl.origin;
+}
+
+function makeNoIndexRedirect(target: URL): NextResponse {
+  const res = NextResponse.redirect(target);
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = getRequestOrigin(request);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  const authError = searchParams.get("error") ?? searchParams.get("error_code");
   const rawNext = searchParams.get("next") ?? "/admin/reset-password";
   const nextPath = ALLOWED_ADMIN_NEXT_PATHS.has(rawNext)
     ? rawNext
     : "/admin/reset-password";
 
-  const response = NextResponse.redirect(new URL(nextPath, origin));
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  response.headers.set("Cache-Control", "no-store");
-
   if (!isSupabaseConfigured()) {
-    return NextResponse.redirect(new URL("/admin/login", origin));
+    return makeNoIndexRedirect(new URL("/admin/login", origin));
   }
 
-  const supabase = await createSupabaseServerClient();
+  if (authError) {
+    const errUrl = new URL("/admin/login", origin);
+    errUrl.searchParams.set(
+      "error",
+      authError.includes("expired") ? "recovery_expired" : "recovery_invalid",
+    );
+    return makeNoIndexRedirect(errUrl);
+  }
 
+  // If neither PKCE code nor token_hash is in the query string, Supabase may have attached
+  // an implicit #access_token=...&type=recovery hash fragment that only the browser can read.
+  if (!code && !(tokenHash && type)) {
+    return makeNoIndexRedirect(new URL("/admin/auth/complete", origin));
+  }
+
+  const response = makeNoIndexRedirect(new URL(nextPath, origin));
+  const { url, anonKey } = getSupabasePublicConfig();
+
+  const supabase = createServerClient(url, anonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          request.cookies.set(name, value);
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  let exchangeError: { code?: string; message?: string } | null = null;
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return response;
-    }
+    exchangeError = error;
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
       type,
       token_hash: tokenHash,
     });
-    if (!error) {
-      return response;
-    }
+    exchangeError = error;
   }
 
-  const errorUrl = new URL("/admin/login", origin);
-  errorUrl.searchParams.set("error", "recovery_invalid");
-  const errRes = NextResponse.redirect(errorUrl);
-  errRes.headers.set("X-Robots-Tag", "noindex, nofollow");
-  errRes.headers.set("Cache-Control", "no-store");
-  return errRes;
+  if (exchangeError) {
+    const errUrl = new URL("/admin/login", origin);
+    const isExpired =
+      exchangeError.code === "otp_expired" ||
+      (exchangeError.message ?? "").toLowerCase().includes("expired");
+    errUrl.searchParams.set(
+      "error",
+      isExpired ? "recovery_expired" : "recovery_invalid",
+    );
+    return makeNoIndexRedirect(errUrl);
+  }
+
+  // Confirm the signed-in account is the authorized owner before allowing /admin/reset-password
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    const errUrl = new URL("/admin/login", origin);
+    errUrl.searchParams.set("error", "recovery_invalid");
+    return makeNoIndexRedirect(errUrl);
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_owner")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile?.is_owner) {
+    await supabase.auth.signOut({ scope: "local" });
+    const forbiddenUrl = new URL("/admin/login", origin);
+    forbiddenUrl.searchParams.set("error", "forbidden");
+    const forbiddenRes = makeNoIndexRedirect(forbiddenUrl);
+    for (const c of response.cookies.getAll()) {
+      forbiddenRes.cookies.set(c);
+    }
+    return forbiddenRes;
+  }
+
+  return response;
 }

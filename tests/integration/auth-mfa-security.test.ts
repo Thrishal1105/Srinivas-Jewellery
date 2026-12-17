@@ -45,7 +45,10 @@ vi.mock("next/server", async (importOriginal) => {
 import { requireVerifiedOwner } from "@/lib/auth/guard";
 import { POST as createProductPost } from "@/app/api/admin/products/route";
 import { POST as createMetalRatePost } from "@/app/api/admin/metal-rates/route";
+import { POST as logoutPost } from "@/app/api/admin/logout/route";
+import { GET as authCallbackGet } from "@/app/admin/auth/callback/route";
 import { resolveProductDetailService } from "@/server/services/catalogue-service";
+import { NextRequest } from "next/server";
 
 describe("Admin Auth, TOTP MFA (AAL2) & Preview Security", () => {
   beforeEach(() => {
@@ -134,5 +137,29 @@ describe("Admin Auth, TOTP MFA (AAL2) & Preview Security", () => {
       { preview: true },
     );
     expect(previewAllowed.kind).toBe("found");
+  });
+
+  it("handles auth callback errors/missing tokens cleanly with noindex/no-store and supports same-origin logout", async () => {
+    const expiredReq = new NextRequest(
+      "http://localhost:3000/admin/auth/callback?error_code=otp_expired",
+    );
+    const expiredRes = await authCallbackGet(expiredReq);
+    expect(expiredRes.status).toBe(307);
+    expect(expiredRes.headers.get("location")).toContain("/admin/login?error=recovery_expired");
+    expect(expiredRes.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(expiredRes.headers.get("cache-control")).toBe("no-store");
+
+    const hashBridgeReq = new NextRequest("http://localhost:3000/admin/auth/callback");
+    const hashBridgeRes = await authCallbackGet(hashBridgeReq);
+    expect(hashBridgeRes.status).toBe(307);
+    expect(hashBridgeRes.headers.get("location")).toContain("/admin/auth/complete");
+
+    const logoutCsrf = await logoutPost(
+      new Request("http://localhost:3000/api/admin/logout", {
+        method: "POST",
+        headers: { origin: "https://evil.example.com", host: "localhost:3000" },
+      }),
+    );
+    expect(logoutCsrf.status).toBe(403);
   });
 });

@@ -11,6 +11,7 @@ const ADMIN_PUBLIC_PATHS = new Set([
   "/admin/forgot-password",
   "/admin/mfa-verify",
   "/admin/auth/callback",
+  "/admin/auth/complete",
 ]);
 
 function adminRedirect(url: URL): NextResponse {
@@ -31,7 +32,7 @@ async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
     return response;
   }
 
-  if (pathname === "/admin/auth/callback") {
+  if (pathname === "/admin/auth/callback" || pathname === "/admin/auth/complete") {
     return response;
   }
 
@@ -67,18 +68,7 @@ async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
     return adminRedirect(loginUrl);
   }
 
-  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const isAal2 = aalData?.currentLevel === "aal2";
-
-  if (!isAal2) {
-    if (pathname === "/admin/mfa-verify" || pathname === "/admin/reset-password") {
-      return response;
-    }
-    const mfaUrl = request.nextUrl.clone();
-    mfaUrl.pathname = "/admin/mfa-verify";
-    return adminRedirect(mfaUrl);
-  }
-
+  // Always verify owner profile before allowing MFA verification or password reset at AAL1
   const { data: profile } = await supabase
     .from("profiles")
     .select("is_owner")
@@ -90,6 +80,18 @@ async function handleAdminRoute(request: NextRequest): Promise<NextResponse> {
     loginUrl.pathname = "/admin/login";
     loginUrl.searchParams.set("error", "forbidden");
     return adminRedirect(loginUrl);
+  }
+
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const isAal2 = aalData?.currentLevel === "aal2";
+
+  if (!isAal2) {
+    if (pathname === "/admin/mfa-verify" || pathname === "/admin/reset-password") {
+      return response;
+    }
+    const mfaUrl = request.nextUrl.clone();
+    mfaUrl.pathname = "/admin/mfa-verify";
+    return adminRedirect(mfaUrl);
   }
 
   if (isAuthPage) {

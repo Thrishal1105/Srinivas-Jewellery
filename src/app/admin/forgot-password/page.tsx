@@ -10,6 +10,7 @@ export default function AdminForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const configured = isSupabaseConfigured();
 
   const handleReset = async (e: React.FormEvent) => {
@@ -20,19 +21,32 @@ export default function AdminForgotPasswordPage() {
       return;
     }
 
-    const supabase = createSupabaseBrowserClient();
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-      email.trim(),
-      {
-        redirectTo: `${window.location.origin}/admin/auth/callback?next=/admin/reset-password`,
-      },
-    );
+    setSubmitting(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        {
+          redirectTo: `${window.location.origin}/admin/auth/callback?next=/admin/reset-password`,
+        },
+      );
 
-    if (resetError) {
-      setError("Unable to dispatch password reset email.");
-      return;
+      if (resetError) {
+        const code = (resetError as { code?: string; status?: number }).code;
+        const status = (resetError as { status?: number }).status;
+        if (code === "over_email_send_rate_limit" || status === 429) {
+          setError(
+            "Email rate limit reached (Supabase default SMTP allows 2 emails per hour). Wait before requesting another email, or check your inbox/spam for the earlier link.",
+          );
+          return;
+        }
+        setError("Unable to dispatch password reset email right now. Please try again shortly.");
+        return;
+      }
+      setSent(true);
+    } finally {
+      setSubmitting(false);
     }
-    setSent(true);
   };
 
   return (
@@ -45,7 +59,8 @@ export default function AdminForgotPasswordPage() {
 
         {sent ? (
           <p className="mt-6 rounded-md bg-emerald-50 p-3 text-xs text-emerald-800">
-            If that owner email is registered, a recovery link has been sent.
+            If that owner email is registered, a recovery link has been sent. Open the link in this
+            browser to continue.
           </p>
         ) : (
           <form onSubmit={handleReset} className="mt-6 space-y-4">
@@ -67,8 +82,8 @@ export default function AdminForgotPasswordPage() {
                 className="mt-1 h-10 w-full rounded-md border border-stone-300 px-3 text-sm"
               />
             </div>
-            <Button type="submit" className="w-full">
-              Send Recovery Email
+            <Button type="submit" disabled={submitting} className="w-full">
+              {submitting ? "Sending..." : "Send Recovery Email"}
             </Button>
           </form>
         )}
