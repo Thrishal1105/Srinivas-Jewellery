@@ -28,10 +28,11 @@ export function AdminSignOutButton() {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="outlineDark"
+      size="sm"
       disabled={signingOut}
       onClick={handleSignOut}
-      className="text-xs"
+      className="border-stone-300 bg-white font-semibold text-stone-900 hover:bg-stone-100 hover:text-stone-950"
     >
       {signingOut ? "Signing out..." : "Sign Out"}
     </Button>

@@ -53,18 +53,18 @@
 - [x] Complete permanent owner manual authentication, Forgot Password email recovery, old-password rejection, new-password login, TOTP MFA enrollment, verified `aal2` admin session (`"Owner Session (TOTP AAL2)"`), and sign-out testing
 - [x] Verify DB-level filtering/search/pagination + caching backend performance improvements (`/en/jewellery` `5,725.78 ms` -> `66.01 ms` warm, PDP `3,112.09 ms` -> `45.74 ms` warm)
 - [x] Run ESLint (`0` warnings), TypeScript (`0` errors), Vitest (`38/38` incl. live Supabase tests), live HTTP auth/preview/`token_hash`/cache suite, Playwright + `axe-core` (`14/14`), production build (`102/102`), and `npm audit` (`0` vulnerabilities)
-- [ ] Obtain user approval to close Phase 3 and begin Phase 4
+- [x] Obtain user approval to close Phase 3 and begin Phase 4
 
 ## Phase 4 — Admin Panel (`prompts/04-admin-panel.md`)
-- [ ] Build English-only responsive `/admin` shell + Login + TOTP MFA flow
-  - Hide Owner Sign In and Verify TOTP MFA links/buttons when an `aal2` verified owner session is active
-  - Improve Sign Out button text contrast in admin header/toolbar
-- [ ] Implement Module 1: Dashboard (inventory stats + audit feed)
-- [ ] Implement Module 2: Product Management (CRUD, dynamic specs, 5-image reorder/primary, preview, publish/archive/restore, bulk actions)
-- [ ] Implement Modules 3–5: Material, Category (mega menu images + attribute bindings), Collection Management
-- [ ] Implement Modules 6–10: Media Library UI, Homepage CMS, Page Management, Navigation Management, Translation Management
-- [ ] Implement Modules 11–12 & 16–20: Metal Rates, Customer Reviews, SEO Management, Business Settings, Admin Security, Activity Logs, Backup Status
-- [ ] Verify admin auth guards & Playwright E2E admin workflows
+- [x] Build English-only responsive `/admin` shell + Login + TOTP MFA flow
+  - [x] Hide Owner Sign In and Verify TOTP MFA links/buttons when an `aal2` verified owner session is active
+  - [x] Improve Sign Out button text contrast in admin header/toolbar
+- [x] Implement Module 1: Dashboard (inventory stats + audit feed + Phase 5 GA4 slot)
+- [x] Implement Module 2: Product Management (CRUD, dynamic specs, 5-image reorder/primary + 0–1 video, preview `?preview=1`, publish/archive/restore, bulk actions)
+- [x] Implement Modules 3–5: Material, Category (mega menu images + attribute bindings + attribute definitions), Collection Management
+- [x] Implement Modules 6–10: Media Library UI (metadata edit + Safe Delete), Homepage CMS, Page Management, Navigation Management, Translation Management
+- [x] Implement Modules 11–20: Metal Rates, Customer Reviews (`permission_verified` gate), Bulk Import UI, Authorized Importer UI, Analytics UI, SEO & Redirects, Business Settings, Admin Security, Activity Logs, Backup & Recovery Status
+- [x] Verify admin auth guards, `42/42` Vitest tests, `17/17` Playwright + `axe-core` E2E tests (`375px`/`768px`/`1440px`), `104/104` production build, ESLint, TypeScript, and `0`-vulnerability `npm audit`
 - [ ] Obtain user approval to begin Phase 5
 
 ## Phase 5 — Integrations (`prompts/05-integrations.md`)
