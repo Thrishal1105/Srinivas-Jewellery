@@ -525,20 +525,37 @@ describe.runIf(shouldRunLive)("Live Supabase Integration, Security, CRUD & Perfo
       .maybeSingle();
     expect(ownerAal2Draft?.status).toBe("draft");
 
-    // Max 5 images trigger enforcement (note: 0008 adds parent row FOR UPDATE lock for true concurrency)
-    const sequentialResults = [];
-    for (let idx = 1; idx < mediaRows!.length; idx++) {
-      const res = await admin.from("product_media").insert({
-        product_id: created.id,
-        media_id: mediaRows![idx]!.id,
-        media_role: "image",
-        is_primary: false,
-        sort_order: idx + 1,
-      });
-      sequentialResults.push(res);
-    }
-    expect(sequentialResults.filter((r) => !r.error)).toHaveLength(4);
-    expect(sequentialResults[4]?.error?.code).toBe("23514");
+    // Single primary image index enforcement (idx_product_single_primary_image) while < 5 images
+    const primaryDup = await admin.from("product_media").insert({
+      product_id: created.id,
+      media_id: mediaRows![1]!.id,
+      media_role: "image",
+      is_primary: true,
+      sort_order: 2,
+    });
+    expect(primaryDup.error?.code).toBe("23505");
+
+    // Concurrent max 5 images trigger enforcement (0008 FOR UPDATE row lock prevents TOCTOU race)
+    const concurrentResults = await Promise.all(
+      mediaRows!.slice(1).map((m, idx) =>
+        admin.from("product_media").insert({
+          product_id: created.id,
+          media_id: m.id,
+          media_role: "image",
+          is_primary: false,
+          sort_order: idx + 2,
+        }),
+      ),
+    );
+    expect(concurrentResults.filter((r) => !r.error)).toHaveLength(4);
+    expect(concurrentResults.filter((r) => r.error).map((r) => r.error!.code)).toContain(
+      "23514",
+    );
+    const { count: imgCount } = await admin
+      .from("product_media")
+      .select("*", { count: "exact", head: true })
+      .eq("product_id", created.id);
+    expect(imgCount).toBe(5);
 
     // Publish + Rename slug (creates slug_redirect) + Archive + Restore
     await updateAdminProductService(testOwnerId, created.id, {
