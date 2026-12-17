@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, UploadCloud } from "lucide-react";
 import type { AdminMediaItem } from "@/server/repositories/admin-repository";
@@ -34,9 +34,117 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
   const [regAltEn, setRegAltEn] = useState("");
 
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
+
+  const handleSignedUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const ext = (file.name.split(".").pop() ?? "").toLowerCase();
+    const isVideo = ["mp4", "webm", "mov"].includes(ext) || file.type.startsWith("video/");
+    const resourceType: "image" | "video" = isVideo ? "video" : "image";
+
+    setUploading(true);
+    setFeedback(null);
+    try {
+      const signRes = await fetch("/api/admin/media/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resourceType,
+          fileFormat: ext || (isVideo ? "mp4" : "jpg"),
+          fileSizeBytes: file.size,
+          folder: "srinivas-jewellery/dev/products",
+        }),
+      });
+      const signData = (await signRes.json()) as {
+        signature?: string;
+        timestamp?: number;
+        apiKey?: string;
+        folder?: string;
+        allowedFormats?: string;
+        uploadUrl?: string;
+        error?: { message?: string };
+      };
+      if (!signRes.ok || !signData.signature || !signData.uploadUrl) {
+        setFeedback({
+          type: "error",
+          message:
+            signData.error?.message ?? "Unable to initialize signed Cloudinary upload.",
+        });
+        return;
+      }
+
+      const form = new FormData();
+      form.append("file", file);
+      form.append("api_key", signData.apiKey!);
+      form.append("timestamp", String(signData.timestamp!));
+      form.append("signature", signData.signature);
+      form.append("folder", signData.folder!);
+      if (signData.allowedFormats) {
+        form.append("allowed_formats", signData.allowedFormats);
+      }
+
+      const uploadRes = await fetch(signData.uploadUrl, { method: "POST", body: form });
+      const uploaded = (await uploadRes.json()) as {
+        public_id?: string;
+        secure_url?: string;
+        format?: string;
+        width?: number;
+        height?: number;
+        bytes?: number;
+        error?: { message?: string };
+      };
+      if (!uploadRes.ok || !uploaded.public_id || !uploaded.secure_url) {
+        setFeedback({
+          type: "error",
+          message: uploaded.error?.message ?? "Cloudinary rejected the uploaded file.",
+        });
+        return;
+      }
+
+      const regRes = await createMediaAssetAction({
+        cloudinaryPublicId: uploaded.public_id,
+        secureUrl: uploaded.secure_url,
+        resourceType,
+        fileFormat: (uploaded.format ?? ext) as
+          | "jpg"
+          | "jpeg"
+          | "png"
+          | "webp"
+          | "avif"
+          | "mp4"
+          | "webm"
+          | "mov",
+        width: uploaded.width ?? 1000,
+        height: uploaded.height ?? 1000,
+        fileSizeBytes: uploaded.bytes ?? file.size,
+        altTextEn: file.name.replace(/\.[^.]+$/, ""),
+        usagePermission: "owner_verified",
+        isAiGenerated: false,
+      });
+
+      if (!regRes.ok) {
+        setFeedback({ type: "error", message: regRes.error });
+        return;
+      }
+
+      setFeedback({
+        type: "success",
+        message: `Uploaded & registered "${uploaded.public_id}" cleanly.`,
+      });
+      router.refresh();
+    } catch {
+      setFeedback({ type: "error", message: "Upload failed due to network error." });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const visible = useMemo(() => {
     return media.filter((item) => {
@@ -128,8 +236,8 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
     <div className="space-y-6">
       <AdminAlertBanner
         type="info"
-        title="Cloudinary Signed Upload Integration (Phase 5)"
-        message="Direct browser-to-Cloudinary signed binary uploads (/api/admin/media/sign) and remote Cloudinary destroy() calls activate in Phase 5. Metadata editing, AI-provenance locking, and database Safe Delete reference checks are active now."
+        title="Cloudinary Signed Media Pipeline Active"
+        message="Direct uploads request short-lived server signatures (/api/admin/media/sign) and deliver optimized WebP/AVIF & MP4 assets via res.cloudinary.com. Safe Delete checks all 7 referencing tables before removing DB & remote Cloudinary assets."
       />
 
       {feedback && <AdminAlertBanner type={feedback.type} message={feedback.message} />}
@@ -151,14 +259,25 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          disabled
-          className="inline-flex h-9 cursor-not-allowed items-center gap-1.5 rounded-md border border-stone-200 bg-stone-100 px-3 text-xs font-medium text-stone-400"
-        >
-          <UploadCloud className="h-4 w-4" />
-          <span>Direct Upload (Phase 5 Cloudinary)</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+            onChange={handleSignedUpload}
+            className="hidden"
+          />
+          <Button
+            type="button"
+            size="sm"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="bg-stone-900 text-white hover:bg-stone-800"
+          >
+            <UploadCloud className="h-4 w-4" />
+            <span>{uploading ? "Uploading..." : "Upload Image / Video"}</span>
+          </Button>
+        </div>
       </div>
 
       {/* Edit Modal / Inline Drawer */}

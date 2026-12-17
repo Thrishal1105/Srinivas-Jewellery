@@ -74,6 +74,7 @@ const productTranslationsSchema = z.object({
       description: z.string().trim().max(2500).optional().nullable(),
       seoTitle: z.string().trim().max(140).optional().nullable(),
       seoDescription: z.string().trim().max(320).optional().nullable(),
+      isAiDraft: z.boolean().optional().default(false),
       isApproved: z.boolean().default(true),
     })
     .optional(),
@@ -394,5 +395,6 @@ export const adminQuickTranslationSchema = z.object({
   descriptionTe: z.string().trim().max(2500).optional().nullable(),
   seoTitleTe: z.string().trim().max(140).optional().nullable(),
   seoDescriptionTe: z.string().trim().max(320).optional().nullable(),
+  isAiDraft: z.boolean().optional().default(false),
   isApproved: z.boolean().default(true),
 });

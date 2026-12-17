@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
+import { trackGaEvent } from "@/lib/analytics/ga4-events";
 import {
   DEFAULT_CATALOGUE_PAGE_SIZE,
   getLocalizedValue,
@@ -77,6 +78,37 @@ export function CatalogueExplorer({
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (currentQuery.trim()) {
+      trackGaEvent("search", {
+        search_term: currentQuery.trim(),
+        results_count: initialResult.total,
+        locale,
+      });
+    } else if (lockedCategory || currentCategory) {
+      trackGaEvent("view_category", {
+        category_slug: lockedCategory || currentCategory,
+        material_slug: lockedMaterial || currentMaterial || undefined,
+        locale,
+      });
+    } else if (lockedCollection || currentCollection) {
+      trackGaEvent("view_collection", {
+        collection_slug: lockedCollection || currentCollection,
+        locale,
+      });
+    }
+  }, [
+    currentQuery,
+    initialResult.total,
+    lockedCategory,
+    currentCategory,
+    lockedMaterial,
+    currentMaterial,
+    lockedCollection,
+    currentCollection,
+    locale,
+  ]);
 
   const buildQueryString = (updates: Record<string, string>) => {
     const next = new URLSearchParams();

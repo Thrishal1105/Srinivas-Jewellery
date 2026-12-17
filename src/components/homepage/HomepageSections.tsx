@@ -72,6 +72,18 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
     return cmsSections.some((s) => s.section_key === key && s.is_enabled);
   };
 
+  const promoSection = cmsSections.find((s) => s.section_key === "promo_video");
+  const promoContent = (promoSection?.content_json ?? {}) as Record<string, unknown>;
+  const promoVideoUrl =
+    typeof promoContent.videoUrl === "string" && promoContent.videoUrl.trim()
+      ? promoContent.videoUrl.trim()
+      : null;
+  const promoPosterUrl =
+    typeof promoContent.posterUrl === "string" && promoContent.posterUrl.trim()
+      ? promoContent.posterUrl.trim()
+      : null;
+  const promoIsAi = Boolean(promoContent.isAiPromotional);
+
   const generalWa = buildGeneralWhatsAppUrl(siteSettings.whatsappNumber);
   const customWa = buildCustomRepairWhatsAppUrl(siteSettings.whatsappNumber);
 
@@ -295,14 +307,27 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
       </section>
 
       {/* Section 8: Promotional Jewellery Video Showcase (Client Island) */}
-      <PromoShowcase
-        locale={locale}
-        title={tHome("promoTitle")}
-        subtitle={tHome("promoSubtitle")}
-        note={tHome("promoNote")}
-        playLabel={tHome("promoPlay")}
-        pauseLabel={tHome("promoPause")}
-      />
+      {isSectionEnabled("promo_video") && (
+        <PromoShowcase
+          locale={locale}
+          title={
+            locale === "te" && promoSection?.title_te
+              ? promoSection.title_te
+              : promoSection?.title_en || tHome("promoTitle")
+          }
+          subtitle={
+            locale === "te" && promoSection?.subtitle_te
+              ? promoSection.subtitle_te
+              : promoSection?.subtitle_en || tHome("promoSubtitle")
+          }
+          note={tHome("promoNote")}
+          playLabel={tHome("promoPlay")}
+          pauseLabel={tHome("promoPause")}
+          videoUrl={promoVideoUrl}
+          posterUrl={promoPosterUrl}
+          isAiPromotional={promoIsAi}
+        />
+      )}
 
       {/* Section 9: Bestselling Products */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">

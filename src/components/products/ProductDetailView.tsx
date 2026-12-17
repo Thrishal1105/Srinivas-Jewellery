@@ -15,6 +15,8 @@ import {
 import { Link } from "@/i18n/navigation";
 import { getLocalizedValue } from "@/features/catalogue/query";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
+import { trackGaEvent } from "@/lib/analytics/ga4-events";
+import { buildCloudinaryUrl, buildCloudinaryVideoPoster } from "@/lib/cloudinary/urls";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
@@ -78,6 +80,18 @@ export function ProductDetailView({
   const visibleSpecs = product.specifications.filter(
     (spec) => spec.value !== null && spec.value.trim().length > 0,
   );
+
+  useEffect(() => {
+    if (isPreview) return;
+    trackGaEvent("view_item", {
+      item_id: product.id,
+      item_name: titleResult.value,
+      item_category: product.categorySlug,
+      material: product.materialSlug,
+      purity: product.purityCode ?? undefined,
+      locale,
+    });
+  }, [isPreview, product.id, product.categorySlug, product.materialSlug, product.purityCode, titleResult.value, locale]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -185,8 +199,12 @@ export function ProductDetailView({
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#E8E1D5] bg-white">
             {showVideo && videoItem ? (
               <video
-                src={videoItem.url}
-                poster={videoItem.posterUrl ?? activeImage?.url}
+                src={buildCloudinaryUrl(videoItem.url, "video")}
+                poster={
+                  videoItem.posterUrl ??
+                  buildCloudinaryVideoPoster(videoItem.url) ??
+                  (activeImage ? buildCloudinaryUrl(activeImage.url, "display") : undefined)
+                }
                 controls
                 playsInline
                 preload="none"
@@ -199,7 +217,7 @@ export function ProductDetailView({
             ) : (
               activeImage && (
                 <Image
-                  src={activeImage.url}
+                  src={buildCloudinaryUrl(activeImage.url, "display")}
                   alt={getLocalizedValue(activeImage.alt, locale).value}
                   fill
                   priority
@@ -342,6 +360,15 @@ export function ProductDetailView({
               target="_blank"
               rel="noopener noreferrer"
               data-testid="pdp-whatsapp-enquiry"
+              onClick={() =>
+                trackGaEvent("whatsapp_click", {
+                  source: "pdp",
+                  item_id: product.id,
+                  sku: product.sku,
+                  item_name: titleResult.value,
+                  locale,
+                })
+              }
               className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#1B5E20] px-6 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[#144718] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -353,7 +380,16 @@ export function ProductDetailView({
                 type="button"
                 size="lg"
                 variant={saved ? "maroon" : "outlineDark"}
-                onClick={() => toggleItem(product.id, product.slug)}
+                onClick={() => {
+                  toggleItem(product.id, product.slug);
+                  trackGaEvent("add_to_wishlist", {
+                    item_id: product.id,
+                    item_name: titleResult.value,
+                    sku: product.sku,
+                    action: saved ? "remove" : "add",
+                    locale,
+                  });
+                }}
                 aria-pressed={saved}
                 data-testid="pdp-wishlist-button"
                 className="w-full"

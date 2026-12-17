@@ -1,0 +1,22 @@
+{
+  "name": "srinivas-jewellery-remotion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline Remotion compositions for Srinivas Jewellery & Works pre-rendered promotional videos (1280x720 / 1920x1080 MP4/WebM + WebP posters uploaded to Cloudinary).",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:logo": "remotion render src/index.ts BrandLogoReveal out/brand-logo-reveal.mp4 --codec=h264",
+    "render:bridal": "remotion render src/index.ts BridalGoldShowcase out/bridal-gold-showcase.mp4 --codec=h264",
+    "render:platinum": "remotion render src/index.ts PlatinumShowcase out/platinum-showcase.mp4 --codec=h264"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

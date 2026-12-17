@@ -8,6 +8,7 @@ import { MotionProvider } from "@/components/animations/MotionProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
+import { GoogleAnalyticsTracker } from "@/features/analytics/GoogleAnalyticsTracker";
 import { getPublicRobotsMeta, getSiteUrl } from "@/lib/seo";
 import { getNavigationDataService } from "@/server/services/content-service";
 import type { AppLocale } from "@/types/locale";
@@ -28,12 +29,14 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: "meta" });
+  const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim();
 
   return {
     metadataBase: getSiteUrl(),
     title: t("title"),
     description: t("description"),
     robots: getPublicRobotsMeta(),
+    ...(gscVerification ? { verification: { google: gscVerification } } : {}),
     alternates: {
       canonical: `/${locale}`,
       languages: {
@@ -87,7 +90,8 @@ export default async function LocaleLayout({
                 categories={navData.categories}
                 siteSettings={navData.siteSettings}
               />
-              <FloatingWhatsApp whatsappNumber={navData.siteSettings.whatsappNumber} />
+              <FloatingWhatsApp whatsappNumber={navData.siteSettings.whatsappNumber} locale={typedLocale} />
+              <GoogleAnalyticsTracker locale={typedLocale} />
             </div>
           </MotionProvider>
         </NextIntlClientProvider>

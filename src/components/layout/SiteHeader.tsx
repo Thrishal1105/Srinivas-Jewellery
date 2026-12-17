@@ -15,6 +15,7 @@ import {
 import { Link, usePathname } from "@/i18n/navigation";
 import { getLocalizedValue } from "@/features/catalogue/query";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
+import { trackGaEvent } from "@/lib/analytics/ga4-events";
 import type {
   CategoryItem,
   CollectionItem,
@@ -85,6 +86,9 @@ export function SiteHeader({
     e.preventDefault();
     const trimmed = searchTerm.trim();
     const query = trimmed ? `?q=${encodeURIComponent(trimmed)}` : "";
+    if (trimmed) {
+      trackGaEvent("search", { search_term: trimmed, locale });
+    }
     setMegaOpen(false);
     setMobileOpen(false);
     router.push(`/${locale}/search${query}`);
@@ -186,6 +190,15 @@ export function SiteHeader({
             <Link
               href={pathname || "/"}
               locale="en"
+              onClick={() => {
+                if (locale !== "en") {
+                  trackGaEvent("language_switch", {
+                    from_locale: locale,
+                    to_locale: "en",
+                    page_path: pathname || "/",
+                  });
+                }
+              }}
               className={`rounded px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs ${
                 locale === "en"
                   ? "bg-[#C5A059] text-[#141210]"
@@ -197,6 +210,15 @@ export function SiteHeader({
             <Link
               href={pathname || "/"}
               locale="te"
+              onClick={() => {
+                if (locale !== "te") {
+                  trackGaEvent("language_switch", {
+                    from_locale: locale,
+                    to_locale: "te",
+                    page_path: pathname || "/",
+                  });
+                }
+              }}
               className={`rounded px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs ${
                 locale === "te"
                   ? "bg-[#C5A059] text-[#141210]"

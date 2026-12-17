@@ -54,6 +54,7 @@ interface ProductFormState {
   descriptionTe: string;
   seoTitleTe: string;
   seoDescriptionTe: string;
+  isAiDraftTe: boolean;
   isApprovedTe: boolean;
 }
 
@@ -120,6 +121,7 @@ export function AdminProductForm({
       descriptionTe: initialProduct?.translations.te.description ?? "",
       seoTitleTe: initialProduct?.translations.te.seoTitle ?? "",
       seoDescriptionTe: initialProduct?.translations.te.seoDescription ?? "",
+      isAiDraftTe: initialProduct?.translations.te.isAiDraft ?? false,
       isApprovedTe: initialProduct?.translations.te.isApproved ?? true,
     },
   });
@@ -153,6 +155,7 @@ export function AdminProductForm({
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [videoPickerOpen, setVideoPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
@@ -309,6 +312,7 @@ export function AdminProductForm({
                 description: vals.descriptionTe.trim() || null,
                 seoTitle: vals.seoTitleTe.trim() || null,
                 seoDescription: vals.seoDescriptionTe.trim() || null,
+                isAiDraft: vals.isAiDraftTe,
                 isApproved: vals.isApprovedTe,
               },
             }
@@ -399,6 +403,69 @@ export function AdminProductForm({
         : "Product archived cleanly.",
     });
     router.refresh();
+  };
+
+  const handleGenerateTeluguDraft = async () => {
+    const vals = getValues();
+    if (vals.titleEn.trim().length < 2) {
+      setFeedback({
+        type: "error",
+        message: "Enter the English Product Title before generating a Telugu draft.",
+      });
+      return;
+    }
+
+    setTranslating(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          titleEn: vals.titleEn.trim(),
+          descriptionEn: vals.descriptionEn.trim() || null,
+          seoTitleEn: vals.seoTitleEn.trim() || null,
+          seoDescriptionEn: vals.seoDescriptionEn.trim() || null,
+          context: "product",
+        }),
+      });
+      const json = (await res.json()) as {
+        draft?: {
+          titleTe: string;
+          descriptionTe: string | null;
+          seoTitleTe: string | null;
+          seoDescriptionTe: string | null;
+        };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.draft) {
+        setFeedback({
+          type: "error",
+          message: json.error?.message ?? "Unable to generate Gemini Telugu draft.",
+        });
+        return;
+      }
+
+      setValue("titleTe", json.draft.titleTe, { shouldDirty: true });
+      setValue("descriptionTe", json.draft.descriptionTe ?? "", { shouldDirty: true });
+      setValue("seoTitleTe", json.draft.seoTitleTe ?? "", { shouldDirty: true });
+      setValue("seoDescriptionTe", json.draft.seoDescriptionTe ?? "", { shouldDirty: true });
+      setValue("isAiDraftTe", true, { shouldDirty: true });
+      setValue("isApprovedTe", false, { shouldDirty: true });
+      setActiveTab("te");
+      setFeedback({
+        type: "success",
+        message:
+          "Generated Telugu AI draft. Please review and manually check approval before public /te indexing.",
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Network error while requesting Gemini translation draft.",
+      });
+    } finally {
+      setTranslating(false);
+    }
   };
 
   return (
@@ -512,12 +579,15 @@ export function AdminProductForm({
               </div>
               <button
                 type="button"
-                disabled
-                title="Gemini server-side Telugu draft generator activates in Phase 5"
-                className="inline-flex h-8 cursor-not-allowed items-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-3 text-[11px] font-medium text-stone-400"
+                disabled={translating || saving}
+                onClick={handleGenerateTeluguDraft}
+                title="Generate an unapproved Telugu draft using Gemini (manual owner review required)"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 text-[11px] font-medium text-stone-800 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Generate Telugu Draft (Phase 5 Gemini)</span>
+                <Sparkles className="h-3.5 w-3.5 text-amber-700" />
+                <span>
+                  {translating ? "Generating Draft..." : "Generate Telugu Draft (Gemini)"}
+                </span>
               </button>
             </div>
 

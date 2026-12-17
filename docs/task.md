@@ -65,17 +65,18 @@
 - [x] Implement Modules 6–10: Media Library UI (metadata edit + Safe Delete), Homepage CMS, Page Management, Navigation Management, Translation Management
 - [x] Implement Modules 11–20: Metal Rates, Customer Reviews (`permission_verified` gate), Bulk Import UI, Authorized Importer UI, Analytics UI, SEO & Redirects, Business Settings, Admin Security, Activity Logs, Backup & Recovery Status
 - [x] Verify admin auth guards, `42/42` Vitest tests, `17/17` Playwright + `axe-core` E2E tests (`375px`/`768px`/`1440px`), `104/104` production build, ESLint, TypeScript, and `0`-vulnerability `npm audit`
-- [ ] Obtain user approval to begin Phase 5
+- [x] Obtain user approval to begin Phase 5
 
 ## Phase 5 — Integrations (`prompts/05-integrations.md`)
-- [ ] Implement Cloudinary signed upload endpoint (`/api/admin/media/sign`), optimization presets, and safe deletion checks
-- [ ] Implement server-side Gemini API Telugu draft translation (`/api/admin/translate`) with graceful fallback
-- [ ] Wire WhatsApp configurable number & GA4 click tracking
-- [ ] Implement CSV/Excel bulk product import (`draft` staging + validation/duplicate report)
-- [ ] Implement SSRF-hardened Authorized External Data Importer (`draft` staging + source allowlist)
-- [ ] Implement pre-rendered Remotion promotional video compositions (`remotion/`) + poster/reduced-motion playback
-- [ ] Implement GA4 + server-side GA Data API Admin Analytics widget + Google Search Console metadata/verification hooks
-- [ ] Configure Sentry error monitoring + backup automation scripts (`scripts/backup/`)
+- [x] Apply migration `0010_transactional_product_and_import_rpcs.sql` (`fn_admin_save_product` atomic transaction + `import_job_id` / `source_reference` support), tighten `next.config.ts` CSP & security headers, and sync `0001`–`0010` migration history
+- [x] Implement Cloudinary signed upload endpoint (`/api/admin/media/sign`), format/size validation, `buildCloudinaryUrl` / `buildCloudinaryVideoPoster` optimization helpers, Admin upload wiring, and safe asset deletion
+- [x] Implement server-side Gemini API Telugu draft translation (`/api/admin/translate`) with strict JSON schema, unapproved draft workflow (`isAiDraft: true, isApproved: false`), rate limiting, and `503` unconfigured fallback
+- [x] Implement CSV/Excel bulk product import (`papaparse` + `read-excel-file`, `draft` staging, duplicate SKU skip, forbidden price rejection, CSV reports) & CLI helper (`scripts/importer/run-import.mjs`)
+- [x] Implement SSRF-hardened Authorized External Data Importer (`/api/admin/import`, `AUTHORIZED_IMPORTER_ALLOWLIST`, private/loopback/metadata IP & redirect blocking, `node-html-parser` extraction without pricing)
+- [x] Implement pre-rendered Remotion promotional video workspace (`remotion/`) + `<PromoShowcase />` MP4/poster/`prefers-reduced-motion`/AI disclosure support
+- [x] Implement GA4 8-event Consent Mode v2 storefront tracker (`page_view`, `view_item`, `view_category`, `view_collection`, `search`, `add_to_wishlist`, `whatsapp_click`, `language_switch`), Admin GA4 Data API widget (`/api/admin/analytics`, `/admin/analytics`), and Search Console verification metadata hook
+- [x] Configure PII-scrubbed Sentry monitoring (`sentry.*.config.ts`, `src/instrumentation.ts`, `global-error.tsx`) and backup automation (`scripts/backup/export-backup.mjs`, `.github/workflows/backup-nightly.yml`)
+- [x] Verify `52/52` Vitest tests (`RUN_LIVE_SUPABASE=true`), `20/20` Playwright + `axe-core` E2E tests, `107/107` production build, ESLint (`0` warnings), TypeScript (`0` errors), and `0`-vulnerability `npm audit`
 - [ ] Obtain user approval to begin Phase 6
 
 ## Phase 6 — Testing & Optimization (`prompts/06-testing.md`)

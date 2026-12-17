@@ -27,3 +27,6 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 /supabase/.temp/
+/backups/
+/remotion/node_modules/
+/remotion/out/

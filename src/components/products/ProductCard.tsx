@@ -11,6 +11,8 @@ import {
 } from "@/features/catalogue/query";
 import { SITE_SETTINGS } from "@/features/catalogue/sample-data";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
+import { trackGaEvent } from "@/lib/analytics/ga4-events";
+import { buildCloudinaryUrl } from "@/lib/cloudinary/urls";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import type { ProductItem } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
@@ -68,7 +70,7 @@ export function ProductCard({
         >
           {primaryImage && (
             <Image
-              src={primaryImage.url}
+              src={buildCloudinaryUrl(primaryImage.url, "display")}
               alt={getLocalizedValue(primaryImage.alt, locale).value}
               fill
               priority={priorityImage}
@@ -86,7 +88,16 @@ export function ProductCard({
 
         <button
           type="button"
-          onClick={() => toggleItem(product.id, product.slug)}
+          onClick={() => {
+            toggleItem(product.id, product.slug);
+            trackGaEvent("add_to_wishlist", {
+              item_id: product.id,
+              item_name: title,
+              sku: product.sku,
+              action: saved ? "remove" : "add",
+              locale,
+            });
+          }}
           aria-pressed={saved}
           aria-label={saved ? tCat("savedWishlist") : tCat("saveWishlist")}
           data-testid={`wishlist-toggle-${product.sku}`}
@@ -152,6 +163,15 @@ export function ProductCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`WhatsApp — ${tCat("enquireWhatsApp")} — ${title}`}
+            onClick={() =>
+              trackGaEvent("whatsapp_click", {
+                source: "product_card",
+                item_id: product.id,
+                sku: product.sku,
+                item_name: title,
+                locale,
+              })
+            }
             className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#141210] px-2.5 text-xs font-medium text-[#FAF7F0] transition-colors hover:bg-[#722F37]"
           >
             <MessageCircle className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />

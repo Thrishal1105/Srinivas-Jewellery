@@ -18,7 +18,10 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
   const [titleTe, setTitleTe] = useState("");
   const [descriptionTe, setDescriptionTe] = useState("");
   const [isApproved, setIsApproved] = useState(true);
+  const [isAiDraft, setIsAiDraft] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [batchRunning, setBatchRunning] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
@@ -28,12 +31,135 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
     return items.filter((i) => i.statusLabel !== "approved");
   }, [items, filter]);
 
+  const pendingProducts = useMemo(
+    () => items.filter((i) => i.entityType === "product" && i.statusLabel !== "approved"),
+    [items],
+  );
+
   const openEditor = (item: AdminTranslationItem) => {
     setEditing(item);
     setTitleTe(item.titleTe ?? "");
     setDescriptionTe(item.descriptionTe ?? "");
-    setIsApproved(true);
+    setIsApproved(item.statusLabel === "approved");
+    setIsAiDraft(false);
     setFeedback(null);
+  };
+
+  const handleGenerateDraftForItem = async () => {
+    if (!editing) return;
+    setTranslating(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          titleEn: editing.titleEn,
+          descriptionEn: editing.descriptionEn ?? null,
+          context: editing.label.toLowerCase(),
+        }),
+      });
+      const json = (await res.json()) as {
+        draft?: { titleTe: string; descriptionTe: string | null };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.draft) {
+        setFeedback({
+          type: "error",
+          message: json.error?.message ?? "Unable to generate Gemini Telugu draft.",
+        });
+        return;
+      }
+      setTitleTe(json.draft.titleTe);
+      setDescriptionTe(json.draft.descriptionTe ?? "");
+      setIsApproved(false);
+      setIsAiDraft(true);
+      setFeedback({
+        type: "success",
+        message: "Generated Telugu draft. Review it below and click Save Translation.",
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Network error while requesting Gemini draft.",
+      });
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  const handleBatchGenerateProducts = async () => {
+    const targets = pendingProducts.slice(0, 5);
+    if (targets.length === 0) {
+      setFeedback({
+        type: "error",
+        message: "No pending product translations remain in queue.",
+      });
+      return;
+    }
+
+    setBatchRunning(true);
+    setFeedback(null);
+    let draftedCount = 0;
+
+    try {
+      for (const item of targets) {
+        const res = await fetch("/api/admin/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            titleEn: item.titleEn,
+            descriptionEn: item.descriptionEn ?? null,
+            context: "product",
+          }),
+        });
+        const json = (await res.json()) as {
+          draft?: { titleTe: string; descriptionTe: string | null };
+          error?: { code?: string; message?: string };
+        };
+        if (!res.ok || !json.draft) {
+          setFeedback({
+            type: "error",
+            message:
+              draftedCount > 0
+                ? `Generated ${draftedCount} draft(s), then stopped: ${json.error?.message ?? "Gemini unavailable."}`
+                : json.error?.message ?? "Gemini translation service unavailable.",
+          });
+          if (draftedCount > 0) router.refresh();
+          return;
+        }
+
+        const saveRes = await saveQuickTranslationAction({
+          entityType: item.entityType,
+          entityId: item.entityId,
+          titleTe: json.draft.titleTe,
+          descriptionTe: json.draft.descriptionTe ?? null,
+          isAiDraft: true,
+          isApproved: false,
+        });
+        if (!saveRes.ok) {
+          setFeedback({
+            type: "error",
+            message: saveRes.error,
+          });
+          return;
+        }
+        draftedCount += 1;
+      }
+
+      setFeedback({
+        type: "success",
+        message: `Generated ${draftedCount} unapproved Telugu product draft(s). Review and approve each before public /te indexing.`,
+      });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Network error during batch Gemini translation.",
+      });
+    } finally {
+      setBatchRunning(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -46,6 +172,7 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
       entityId: editing.entityId,
       titleTe,
       descriptionTe: descriptionTe || null,
+      isAiDraft,
       isApproved,
     });
     setSaving(false);
@@ -56,7 +183,9 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
     setEditing(null);
     setFeedback({
       type: "success",
-      message: `Saved & approved Telugu translation for "${editing.titleEn}".`,
+      message: isApproved
+        ? `Saved & approved Telugu translation for "${editing.titleEn}".`
+        : `Saved unapproved Telugu draft for "${editing.titleEn}".`,
     });
     router.refresh();
   };
@@ -66,7 +195,7 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
       <AdminAlertBanner
         type="info"
         title="Bilingual Translation & hreflang Policy"
-        message="Items without an approved Telugu translation safely show English fallback copy on /te and emit noindex with symmetrical hreflang omission until approved. Gemini AI draft generation (/api/admin/translate) activates in Phase 5."
+        message="Items without an approved Telugu translation safely show English fallback copy on /te and emit noindex with symmetrical hreflang omission until approved. Gemini drafts stay unapproved until you manually review and save approval."
       />
 
       {feedback && <AdminAlertBanner type={feedback.type} message={feedback.message} />}
@@ -98,11 +227,16 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
         </div>
         <button
           type="button"
-          disabled
-          className="inline-flex h-8 cursor-not-allowed items-center gap-1.5 rounded-md border border-stone-200 bg-stone-100 px-3 text-[11px] font-medium text-stone-400"
+          disabled={batchRunning || pendingProducts.length === 0}
+          onClick={handleBatchGenerateProducts}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 text-[11px] font-medium text-stone-800 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Batch Gemini Telugu Draft (Phase 5)</span>
+          <Sparkles className="h-3.5 w-3.5 text-amber-700" />
+          <span>
+            {batchRunning
+              ? "Generating Drafts..."
+              : `Batch Gemini Drafts (${Math.min(5, pendingProducts.length)}/${pendingProducts.length} products)`}
+          </span>
         </button>
       </div>
 
@@ -120,9 +254,21 @@ export function AdminTranslationsManager({ items }: { items: AdminTranslationIte
                 <p className="mt-0.5 text-[11px] text-stone-500">{editing.descriptionEn}</p>
               )}
             </div>
-            <Button type="button" size="sm" variant="outlineDark" onClick={() => setEditing(null)}>
-              Cancel
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outlineDark"
+                disabled={translating || saving}
+                onClick={handleGenerateDraftForItem}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-amber-700" />
+                <span>{translating ? "Generating..." : "Gemini Draft"}</span>
+              </Button>
+              <Button type="button" size="sm" variant="outlineDark" onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+            </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-stone-700">Telugu Title (తెలుగు) *</label>

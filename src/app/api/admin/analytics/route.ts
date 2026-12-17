@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authErrorResponse, requireVerifiedOwner } from "@/lib/auth/guard";
+import { getGa4TelemetryReport } from "@/lib/analytics/ga4-data";
 import { repoGetDashboardStats } from "@/server/repositories/admin-repository";
 
 export async function GET() {
@@ -9,7 +10,11 @@ export async function GET() {
   }
 
   try {
-    const stats = await repoGetDashboardStats();
+    const [stats, ga4] = await Promise.all([
+      repoGetDashboardStats(),
+      getGa4TelemetryReport(),
+    ]);
+
     return NextResponse.json(
       {
         inventory: {
@@ -24,12 +29,7 @@ export async function GET() {
           collectionsCount: stats.collectionsCount,
           missingTeluguProducts: stats.missingTeluguProducts,
         },
-        ga4: {
-          connected: false,
-          integrationPhase: 5,
-          message:
-            "Google Analytics 4 Data API telemetry activates in Phase 5 once GA4 credentials are configured.",
-        },
+        ga4,
       },
       { headers: { "Cache-Control": "no-store" } },
     );
@@ -40,4 +40,3 @@ export async function GET() {
     );
   }
 }
-

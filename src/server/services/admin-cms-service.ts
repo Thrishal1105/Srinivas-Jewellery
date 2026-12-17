@@ -1,4 +1,5 @@
 import "server-only";
+import { destroyCloudinaryAsset } from "@/lib/cloudinary/config";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { CACHE_TAGS, safeRevalidatePaths, safeRevalidateTags } from "@/server/cache";
 import { writeAuditLog } from "@/server/services/admin-service";
@@ -275,7 +276,7 @@ export async function safeDeleteAdminMediaService(actorId: string, mediaId: stri
     .from("media_library")
     .delete()
     .eq("id", mediaId)
-    .select("id, cloudinary_public_id")
+    .select("id, cloudinary_public_id, resource_type")
     .maybeSingle();
 
   if (error) throw error;
@@ -283,14 +284,25 @@ export async function safeDeleteAdminMediaService(actorId: string, mediaId: stri
     return { deleted: false as const, reason: "Media asset not found." };
   }
 
+  let cloudinaryStatus = "skipped";
+  try {
+    const cldRes = await destroyCloudinaryAsset(
+      String(deleted.cloudinary_public_id),
+      deleted.resource_type as "image" | "video",
+    );
+    cloudinaryStatus = cldRes.skipped ? "skipped" : String(cldRes.result ?? "ok");
+  } catch {
+    cloudinaryStatus = "remote_destroy_pending";
+  }
+
   await writeAuditLog({
     actorId,
     action: "media.delete",
     entityType: "media_library",
     entityId: mediaId,
-    metadata: { publicId: deleted.cloudinary_public_id },
+    metadata: { publicId: deleted.cloudinary_public_id, cloudinaryStatus },
   });
-  return { deleted: true as const, publicId: deleted.cloudinary_public_id };
+  return { deleted: true as const, publicId: deleted.cloudinary_public_id, cloudinaryStatus };
 }
 
 export async function saveAdminPageService(
@@ -388,6 +400,11 @@ export async function saveAdminQuickTranslationService(
   const { entityType, entityId } = input;
 
   if (entityType === "product") {
+    const { data: prodRow } = await admin
+      .from("products")
+      .select("slug")
+      .eq("id", entityId)
+      .maybeSingle();
     const { error } = await admin.from("product_translations").upsert(
       {
         product_id: entityId,
@@ -396,13 +413,17 @@ export async function saveAdminQuickTranslationService(
         description: input.descriptionTe ?? null,
         seo_title: input.seoTitleTe ?? null,
         seo_description: input.seoDescriptionTe ?? null,
-        is_ai_draft: false,
+        is_ai_draft: Boolean(input.isAiDraft),
         is_approved: input.isApproved,
       },
       { onConflict: "product_id,locale" },
     );
     if (error) throw error;
-    safeRevalidateTags([CACHE_TAGS.catalogue]);
+    safeRevalidateTags([
+      CACHE_TAGS.catalogue,
+      ...(prodRow?.slug ? [CACHE_TAGS.product(String(prodRow.slug))] : []),
+    ]);
+    safeRevalidatePaths(["/sitemap.xml"]);
   } else if (entityType === "material") {
     const { error } = await admin
       .from("materials")
