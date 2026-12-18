@@ -10,6 +10,7 @@ export default defineConfig({
     include: [
       "tests/unit/**/*.test.{ts,tsx}",
       "tests/integration/**/*.test.{ts,tsx}",
+      "tests/security/**/*.test.{ts,tsx}",
     ],
   },
   resolve: {

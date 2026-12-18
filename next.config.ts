@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
+import bundleAnalyzer from "@next/bundle-analyzer";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+});
 
 const cloudinaryCloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -56,6 +60,7 @@ function buildSecurityHeaders() {
 }
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
@@ -80,7 +85,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-const finalConfig = withNextIntl(nextConfig);
+const finalConfig = withBundleAnalyzer(withNextIntl(nextConfig));
 
 export default process.env.SENTRY_AUTH_TOKEN?.trim()
   ? withSentryConfig(finalConfig, {

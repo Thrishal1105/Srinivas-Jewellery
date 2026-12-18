@@ -89,8 +89,14 @@ export function parseCsvImportRows(csvText: string): RawImportRecord[] {
 }
 
 export async function parseXlsxImportRows(buffer: Buffer): Promise<RawImportRecord[]> {
+  if (buffer.byteLength > MAX_IMPORT_FILE_BYTES) {
+    throw new Error("FILE_SIZE_INVALID: XLSX workbook exceeds 5 MB limit.");
+  }
   const sheetRows = await readSheet(buffer);
   if (sheetRows.length === 0) return [];
+  if (sheetRows.length > MAX_IMPORT_ROWS + 1) {
+    throw new Error(`ROW_LIMIT_EXCEEDED: Maximum ${MAX_IMPORT_ROWS} rows per workbook.`);
+  }
   const headerCells = sheetRows[0] ?? [];
   const headers = headerCells.map((cell) => normalizeHeaderKey(String(cell ?? "")));
   const records: RawImportRecord[] = [];

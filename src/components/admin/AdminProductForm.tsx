@@ -507,13 +507,13 @@ export function AdminProductForm({
         <div className="flex flex-wrap items-center gap-2">
           {isEditing && watchedSlug && (
             <Link
-              href={`/en/product/${watchedSlug}?preview=1`}
+              href={`/en/preview/${watchedSlug}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-900 hover:bg-stone-100"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              <span>Preview (?preview=1)</span>
+              <span>Preview Draft</span>
             </Link>
           )}
           <Button

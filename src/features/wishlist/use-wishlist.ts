@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export const WISHLIST_STORAGE_KEY = "sjw_wishlist_v1";
 
@@ -10,55 +10,82 @@ export interface WishlistStorageEntry {
   addedAt: string;
 }
 
+const EMPTY_WISHLIST: WishlistStorageEntry[] = [];
+let cachedRaw: string | null = null;
+let cachedParsed: WishlistStorageEntry[] = EMPTY_WISHLIST;
+
 export function readWishlistFromStorage(): WishlistStorageEntry[] {
   if (typeof window === "undefined") {
-    return [];
+    return EMPTY_WISHLIST;
   }
   try {
     const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) {
+      cachedRaw = null;
+      cachedParsed = EMPTY_WISHLIST;
+      return EMPTY_WISHLIST;
+    }
+    if (raw === cachedRaw) {
+      return cachedParsed;
+    }
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
+    if (!Array.isArray(parsed)) return EMPTY_WISHLIST;
+    const valid = parsed.filter(
       (item): item is WishlistStorageEntry =>
         Boolean(item) &&
         typeof item === "object" &&
         typeof (item as WishlistStorageEntry).productId === "string" &&
         typeof (item as WishlistStorageEntry).slug === "string",
     );
+    cachedRaw = raw;
+    cachedParsed = valid;
+    return valid;
   } catch {
-    return [];
+    return EMPTY_WISHLIST;
   }
 }
 
 export function writeWishlistToStorage(entries: WishlistStorageEntry[]): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(entries));
+    const serialized = JSON.stringify(entries);
+    cachedRaw = serialized;
+    cachedParsed = entries;
+    window.localStorage.setItem(WISHLIST_STORAGE_KEY, serialized);
     window.dispatchEvent(new Event("sjw-wishlist-updated"));
   } catch {
     // Ignore storage quota or private-mode exceptions gracefully
   }
 }
 
+function subscribeWishlist(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === WISHLIST_STORAGE_KEY) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("sjw-wishlist-updated", callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("sjw-wishlist-updated", callback);
+  };
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
 export function useWishlist() {
-  const [items, setItems] = useState<WishlistStorageEntry[]>([]);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    const sync = () => {
-      setItems(readWishlistFromStorage());
-      setHydrated(true);
-    };
-
-    sync();
-    window.addEventListener("storage", sync);
-    window.addEventListener("sjw-wishlist-updated", sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("sjw-wishlist-updated", sync);
-    };
-  }, []);
+  const items = useSyncExternalStore(
+    subscribeWishlist,
+    readWishlistFromStorage,
+    () => EMPTY_WISHLIST,
+  );
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 
   const isSaved = useCallback(
     (productId: string) => items.some((entry) => entry.productId === productId),
@@ -73,14 +100,12 @@ export function useWishlist() {
       ...current,
     ];
     writeWishlistToStorage(next);
-    setItems(next);
   }, []);
 
   const removeItem = useCallback((productId: string) => {
     const current = readWishlistFromStorage();
     const next = current.filter((entry) => entry.productId !== productId);
     writeWishlistToStorage(next);
-    setItems(next);
   }, []);
 
   const toggleItem = useCallback(
@@ -96,8 +121,7 @@ export function useWishlist() {
   );
 
   const clearAll = useCallback(() => {
-    writeWishlistToStorage([]);
-    setItems([]);
+    writeWishlistToStorage(EMPTY_WISHLIST);
   }, []);
 
   return {

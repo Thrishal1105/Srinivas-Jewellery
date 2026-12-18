@@ -5,11 +5,12 @@ import { useTranslations } from "next-intl";
 import { Heart, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
-  getCategoryBySlug,
+  DEFAULT_CATEGORY_NAMES,
+  DEFAULT_MATERIAL_NAMES,
+  DEFAULT_WHATSAPP_NUMBER,
+  formatSlugLabel,
   getLocalizedValue,
-  getMaterialBySlug,
-} from "@/features/catalogue/query";
-import { SITE_SETTINGS } from "@/features/catalogue/sample-data";
+} from "@/lib/i18n/localized";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
 import { trackGaEvent } from "@/lib/analytics/ga4-events";
 import { buildCloudinaryUrl } from "@/lib/cloudinary/urls";
@@ -33,8 +34,16 @@ export function ProductCard({
 
   const saved = hydrated && isSaved(product.id);
   const { value: title } = getLocalizedValue(product.title, locale);
-  const material = getMaterialBySlug(product.materialSlug);
-  const category = getCategoryBySlug(product.categorySlug);
+  const materialLabel = formatSlugLabel(
+    product.materialSlug,
+    locale,
+    DEFAULT_MATERIAL_NAMES,
+  );
+  const categoryLabel = formatSlugLabel(
+    product.categorySlug,
+    locale,
+    DEFAULT_CATEGORY_NAMES,
+  );
   const primaryImage =
     product.media.find((m) => m.isPrimary && m.role === "image") ??
     product.media[0];
@@ -45,7 +54,7 @@ export function ProductCard({
       : process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const productUrl = `${siteOrigin}/${locale}/product/${product.slug}`;
   const whatsappHref = buildProductWhatsAppUrl({
-    whatsappNumber: SITE_SETTINGS.whatsappNumber,
+    whatsappNumber: DEFAULT_WHATSAPP_NUMBER,
     productTitle: title,
     sku: product.sku,
     productUrl,
@@ -123,9 +132,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
         <div>
           <p className="text-[11px] font-medium tracking-wider text-[#7A591E] uppercase">
-            {material ? getLocalizedValue(material.name, locale).value : product.materialSlug}{" "}
-            •{" "}
-            {category ? getLocalizedValue(category.name, locale).value : product.categorySlug}
+            {materialLabel} • {categoryLabel}
           </p>
 
           <h3 className="mt-1 line-clamp-2 font-display text-base leading-snug font-semibold text-[#141210]">

@@ -2,11 +2,13 @@ import type {
   AvailabilityStatus,
   CatalogueQueryParams,
   CatalogueSortOption,
-  LocalizedText,
   OccasionSlug,
   ProductItem,
 } from "@/types/catalogue";
-import type { AppLocale } from "@/types/locale";
+import {
+  DEFAULT_CATALOGUE_PAGE_SIZE,
+  getLocalizedValue,
+} from "@/lib/i18n/localized";
 import {
   CATEGORIES,
   COLLECTIONS,
@@ -14,21 +16,8 @@ import {
   SAMPLE_PRODUCTS,
 } from "./sample-data";
 
-export const DEFAULT_CATALOGUE_PAGE_SIZE = 24;
+export { DEFAULT_CATALOGUE_PAGE_SIZE, getLocalizedValue };
 export const DEFAULT_PHASE2_PAGE_SIZE = DEFAULT_CATALOGUE_PAGE_SIZE;
-
-export function getLocalizedValue(
-  text: LocalizedText,
-  locale: AppLocale,
-): { value: string; isFallback: boolean } {
-  if (locale === "te") {
-    if (text.te && text.te.trim().length > 0) {
-      return { value: text.te, isFallback: false };
-    }
-    return { value: text.en, isFallback: true };
-  }
-  return { value: text.en, isFallback: false };
-}
 
 export function getPublishedProducts(): ProductItem[] {
   return SAMPLE_PRODUCTS.filter(

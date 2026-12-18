@@ -2,7 +2,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { getLocalizedValue } from "@/features/catalogue/query";
+import { getLocalizedValue } from "@/lib/i18n/localized";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import type { CategoryItem, SiteSettings } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";

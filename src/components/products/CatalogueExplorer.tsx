@@ -9,8 +9,8 @@ import { trackGaEvent } from "@/lib/analytics/ga4-events";
 import {
   DEFAULT_CATALOGUE_PAGE_SIZE,
   getLocalizedValue,
-  type CatalogueQueryResult,
-} from "@/features/catalogue/query";
+} from "@/lib/i18n/localized";
+import type { CatalogueQueryResult } from "@/features/catalogue/query";
 import type { ParsedCatalogueSearchParams } from "@/features/catalogue/search-params";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";

@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { getLocalizedValue } from "@/features/catalogue/query";
+import { getLocalizedValue } from "@/lib/i18n/localized";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
 import { trackGaEvent } from "@/lib/analytics/ga4-events";
 import type {

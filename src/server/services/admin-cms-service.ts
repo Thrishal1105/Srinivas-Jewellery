@@ -180,6 +180,17 @@ export async function createAdminMediaService(
   actorId: string,
   input: z.infer<typeof adminMediaCreateSchema>,
 ) {
+  const configuredCloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
+  if (
+    configuredCloud &&
+    input.secureUrl.startsWith("https://res.cloudinary.com/") &&
+    !input.secureUrl.startsWith(`https://res.cloudinary.com/${configuredCloud}/`)
+  ) {
+    throw new Error(
+      `CLOUDINARY_OWNERSHIP_MISMATCH: Media URL must belong to configured cloud "${configuredCloud}".`,
+    );
+  }
+
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin
     .from("media_library")

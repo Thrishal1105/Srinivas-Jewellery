@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ProductDetailView } from "@/components/products/ProductDetailView";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getLocalizedValue } from "@/features/catalogue/query";
+import { getLocalizedValue } from "@/lib/i18n/localized";
 import { routing } from "@/i18n/routing";
 import { getPublicRobotsMeta } from "@/lib/seo";
 import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/lib/seo-schema";
@@ -17,6 +17,8 @@ import {
 import { getSiteSettingsService } from "@/server/services/content-service";
 import type { AppLocale } from "@/types/locale";
 
+export const revalidate = 300;
+
 export async function generateStaticParams() {
   const products = await listPublishedSlugsForSitemapService();
   return routing.locales.flatMap((locale) =>
@@ -26,16 +28,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ preview?: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const { preview } = await searchParams;
-  const resolved = await resolveProductDetailService(slug, {
-    preview: preview === "1",
-  });
+  const resolved = await resolveProductDetailService(slug);
   if (resolved.kind !== "found") return {};
 
   const product = resolved.product;
@@ -58,9 +55,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    robots: getPublicRobotsMeta(
-      resolved.isPreview || (typedLocale === "te" && !hasApprovedTelugu),
-    ),
+    robots: getPublicRobotsMeta(typedLocale === "te" && !hasApprovedTelugu),
     alternates: {
       canonical: `/${typedLocale}/product/${slug}`,
       languages,
@@ -70,19 +65,14 @@ export async function generateMetadata({
 
 export default async function ProductDetailsPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ preview?: string }>;
 }) {
   const { locale, slug } = await params;
-  const { preview } = await searchParams;
   setRequestLocale(locale);
   const typedLocale = locale as AppLocale;
 
-  const resolved = await resolveProductDetailService(slug, {
-    preview: preview === "1",
-  });
+  const resolved = await resolveProductDetailService(slug);
 
   if (resolved.kind === "redirect") {
     permanentRedirect(`/${typedLocale}/product/${resolved.newSlug}`);

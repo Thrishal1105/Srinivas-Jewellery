@@ -12,7 +12,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { getLocalizedValue } from "@/features/catalogue/query";
+import { getLocalizedValue } from "@/lib/i18n/localized";
 import {
   listCategories,
   listCollections,

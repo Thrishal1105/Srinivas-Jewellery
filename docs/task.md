@@ -80,15 +80,15 @@
 - [ ] Obtain user approval to begin Phase 6
 
 ## Phase 6 — Testing & Optimization (`prompts/06-testing.md`)
-- [ ] Run full Vitest unit & integration suite
-- [ ] Run full Playwright E2E suite (public + admin + EN/TE + mobile/tablet/desktop)
-- [ ] Run `axe-core` WCAG 2.2 AA audit & keyboard navigation verification
-- [ ] Run OWASP ZAP security scan & manual RLS/MFA/SSRF/price-leakage tests (0 critical/high issues)
-- [ ] Run SEO audit (`sitemap.xml`, `robots.txt`, `hreflang`, canonicals, JSON-LD, 404/301)
-- [ ] Run Lighthouse / PageSpeed optimization (LCP <= 2.5s, INP <= 200ms, CLS <= 0.1, Lab >= 90): wrap `queryCatalogueService` & `getRelatedProductsService` in `unstable_cache`, move PDP `?preview=1` to a dedicated preview route so standard PDPs stay static/ISR without `searchParams` forcing dynamic SSR, push `q`/collection/`name_asc` search & sorting into PostgreSQL FTS/trigram RPCs instead of 500-row Node filtering, and reduce mobile `/en` (`525ms` TBT), `/te` (`384ms` TBT), and cold `/en/jewellery` (`242ms` TBT / `956ms` cold run) hydration work
-- [ ] Run authorized `k6` load tests at 100, 500, and 1,000 VUs; document bottlenecks/upgrades
-- [ ] Execute staging backup restoration drill (verify RPO/RTO)
-- [ ] Obtain business owner UAT sign-off & approval for Phase 7
+- [x] Run full Vitest unit, live Supabase integration & Phase 6 security test suite (`tests/security/phase6-security.test.ts` covering Cloudinary URL ownership, `.xlsx` size/row limits, DNS-rebinding SSRF pinning, and `anon` `fn_admin_save_product` `42501` denial)
+- [x] Run Playwright E2E suite (`23/23` passed in Chromium/Edge; `5/5` passed in Google Chrome across public, admin, EN/TE, `320/375/768/1024/1440px`; local Firefox/WebKit binaries blocked on missing Windows runtime DLLs)
+- [x] Run `axe-core` WCAG 2.2 AA audit & keyboard navigation verification (`0` serious/critical violations across EN/TE storefront, PDP zoom modal Escape/focus return, and Admin routes)
+- [x] Run OWASP ZAP `v2.17.1` DAST scan (`0` Critical, `0` High; `X-Powered-By` header removed via `poweredByHeader: false`), Git history secret scan (`0` leaks across 268 files), and RLS/MFA/SSRF/price-leakage checks
+- [x] Run technical SEO audit (`sitemap.xml`, `robots.txt`, `hreflang`, canonicals, JSON-LD, `/preview/[slug]` `noindex`/`no-store`, `404` & `307`/`308` checks while preserving `NEXT_PUBLIC_ALLOW_INDEXING=false`)
+- [x] Implement & measure Lighthouse/performance optimizations (62 SSG/ISR public PDPs via dedicated `/[locale]/preview/[slug]` route, `SAMPLE_PRODUCTS` stripped from client JS via `src/lib/i18n/localized.ts`, `useSyncExternalStore` wishlist store, dynamic `ProductZoomModal`, lazy `@sentry/nextjs`, normalized/bounded cache keys, SQL `fn_search_published_product_ids` `12.99 ms` exec; Mobile Perf `90–97`, Desktop `/en` `83` and Lab TBT `217–402 ms` documented for Phase 7)
+- [~] Run authorized `k6` load testing: `10`-VU calibration (`p50=9.88ms`, `p95=52.51ms`, `p99=88.26ms`, `0%` unexpected errors) and `50`-VU calibration (`p50=37.3ms`, `p95=1206.27ms`, `p99=3692.7ms`, `84` HTTP `429` rate-limit responses, `0%` unexpected errors) passed; `100` / `500` / `1,000` VU stress tiers **deferred for owner approval** of an isolated environment (local `7.69 GB` RAM / non-WSL2 workstation cannot host Local Supabase Docker stack, and remote free-tier stress testing is prohibited)
+- [x] Execute isolated PostgreSQL encrypted backup & restoration drill (`sjw_phase5_restore_verify`, AES-256-GCM + SHA-256 verified, `22` tables / `31` products / `42` RLS policies / `1` profile restored cleanly, measured RTO `215.72s`, Auth & off-Cloudinary media binaries documented as pre-launch DR prerequisites, `CRON_SECRET` marked unused)
+- [ ] Obtain business owner UAT sign-off, high-load (`100`/`500`/`1,000` VU) alternative decision, and approval for Phase 7
 
 ## Phase 7 — Production Deployment (`prompts/07-deployment.md`)
 - [ ] Verify commercial production hosting plan (non-Hobby Vercel), custom domain, and HTTPS

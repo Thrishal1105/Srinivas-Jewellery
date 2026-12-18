@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
@@ -9,11 +10,10 @@ import {
   Heart,
   MessageCircle,
   Share2,
-  X,
   ZoomIn,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { getLocalizedValue } from "@/features/catalogue/query";
+import { getLocalizedValue } from "@/lib/i18n/localized";
 import { useWishlist } from "@/features/wishlist/use-wishlist";
 import { trackGaEvent } from "@/lib/analytics/ga4-events";
 import { buildCloudinaryUrl, buildCloudinaryVideoPoster } from "@/lib/cloudinary/urls";
@@ -22,6 +22,11 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
 import type { CategoryItem, MaterialItem, ProductItem } from "@/types/catalogue";
 import type { AppLocale } from "@/types/locale";
+
+const ProductZoomModal = dynamic(
+  () => import("./ProductZoomModal").then((mod) => mod.ProductZoomModal),
+  { ssr: false },
+);
 
 export function ProductDetailView({
   product,
@@ -464,38 +469,15 @@ export function ProductDetailView({
         </section>
       )}
 
-      {/* Lightbox Zoom Modal */}
+      {/* Lightbox Zoom Modal (Dynamically Lazy-Loaded) */}
       {zoomOpen && activeImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={titleResult.value}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-          onClick={() => setZoomOpen(false)}
-        >
-          <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-[#FAF7F0] p-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setZoomOpen(false)}
-              aria-label={tPdp("zoomClose")}
-              className="absolute top-4 right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#141210] text-[#FAF7F0]"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <div className="relative aspect-[4/5] max-h-[82vh] w-full">
-              <Image
-                src={activeImage.url}
-                alt={getLocalizedValue(activeImage.alt, locale).value}
-                fill
-                sizes="90vw"
-                className="object-contain"
-              />
-            </div>
-          </div>
-        </div>
+        <ProductZoomModal
+          imageUrl={activeImage.url}
+          alt={getLocalizedValue(activeImage.alt, locale).value}
+          title={titleResult.value}
+          closeLabel={tPdp("zoomClose")}
+          onClose={() => setZoomOpen(false)}
+        />
       )}
     </div>
   );

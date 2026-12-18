@@ -51,3 +51,14 @@
 
 - **Monthly Restoration Drill:** Restore latest daily DB backup into an isolated staging DB, verify integrity, record elapsed RTO time, and log results in Admin Module 20 (`Backup Status & Recovery Documentation`).
 - **Monthly Security & Access Review:** Verify backup encryption keys, service credentials rotation status, and owner TOTP MFA recovery codes.
+
+---
+
+## 5. Architecture Decisions & Scope Boundaries
+
+- **`CRON_SECRET` Decision (`Unused`):** Under the approved architecture, scheduled nightly backups run via `.github/workflows/backup-nightly.yml` invoking `scripts/backup/export-backup.mjs` directly against PostgreSQL with `DATABASE_URL` and `BACKUP_ENCRYPTION_KEY`. No HTTP `/api/cron/*` endpoint is exposed, so `CRON_SECRET` is intentionally unset and unused.
+- **Public-Schema vs. Full Disaster Recovery Scope:**
+  - `scripts/backup/export-backup.mjs` produces encrypted `pg_dump` archives (`public` schema: products, translations, specifications, categories, collections, materials, CMS settings, reviews, audit logs) plus `media-manifest.json` (JSON metadata pointers to `cloudinary_public_id` and `secure_url`, **not** binary image/video files).
+  - Isolated `pg_restore` verifies `public`-schema RPO/RTO cleanly, **but full production disaster recovery additionally requires:**
+    1. **Supabase Auth Recovery:** Preserving or re-provisioning the single-owner `auth.users` identity (`email` + `profiles.id` alignment) and re-enrolling TOTP `aal2` MFA recovery factors via Supabase project snapshots.
+    2. **Off-Cloudinary Media Binary Backups:** Archiving original full-resolution photos/videos separately outside Cloudinary (`assets/brand-originals/` + owner storage) before production launch, since `media-manifest.json` contains pointers only.

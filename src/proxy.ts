@@ -111,8 +111,20 @@ export async function proxy(request: NextRequest) {
     return handleAdminRoute(request);
   }
 
+  const isPreviewQuery = request.nextUrl.searchParams.get("preview") === "1";
+  const previewProductMatch = pathname.match(/^\/(en|te)\/product\/([^/]+)$/);
+  if (isPreviewQuery && previewProductMatch) {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = `/${previewProductMatch[1]}/preview/${previewProductMatch[2]}`;
+    rewriteUrl.searchParams.delete("preview");
+    const rewriteRes = NextResponse.rewrite(rewriteUrl);
+    rewriteRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+    rewriteRes.headers.set("Cache-Control", "no-store");
+    return rewriteRes;
+  }
+
   const res = handleI18nRouting(request);
-  if (request.nextUrl.searchParams.get("preview") === "1") {
+  if (isPreviewQuery || /^\/(en|te)\/preview(\/|$)/.test(pathname)) {
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
     res.headers.set("Cache-Control", "no-store");
   }

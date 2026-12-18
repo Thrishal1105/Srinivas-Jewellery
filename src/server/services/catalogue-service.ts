@@ -177,9 +177,10 @@ export async function queryCatalogueService(
 ): Promise<CatalogueQueryResult> {
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(48, Math.max(1, params.limit ?? DEFAULT_CATALOGUE_PAGE_SIZE));
+  const normalizedQuery = params.q?.trim().slice(0, 120) || undefined;
   const normalizedKey = JSON.stringify({
     locale: params.locale ?? "en",
-    q: params.q?.trim() || null,
+    q: normalizedQuery ?? null,
     material: params.material || null,
     category: params.category || null,
     collection: params.collection || null,
@@ -197,7 +198,12 @@ export async function queryCatalogueService(
     async () =>
       unstable_cache(
         async () => {
-          const { items, total } = await dbQueryCatalogue({ ...params, page, limit });
+          const { items, total } = await dbQueryCatalogue({
+            ...params,
+            q: normalizedQuery,
+            page,
+            limit,
+          });
           return {
             items,
             total,

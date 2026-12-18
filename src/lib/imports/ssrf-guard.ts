@@ -1,5 +1,6 @@
 import "server-only";
 import dns from "node:dns/promises";
+import https from "node:https";
 import net from "node:net";
 import { parse as parseHtml } from "node-html-parser";
 
@@ -86,7 +87,7 @@ export async function validateSafeExternalUrl(
     resolveHost?: (hostname: string) => Promise<Array<{ address: string }>>;
   },
 ): Promise<
-  | { ok: true; url: URL; hostname: string }
+  | { ok: true; url: URL; hostname: string; resolvedIp: string }
   | { ok: false; code: string; message: string }
 > {
   const allowlist = options?.allowlistOverride
@@ -184,7 +185,76 @@ export async function validateSafeExternalUrl(
     }
   }
 
-  return { ok: true, url: parsed, hostname };
+  return { ok: true, url: parsed, hostname, resolvedIp: records[0]!.address };
+}
+
+function pinnedHttpsGet(
+  targetUrl: URL,
+  pinnedIp: string,
+  timeoutMs: number,
+  maxBytes: number,
+): Promise<{ status: number; location?: string; contentType: string; bodyText: string }> {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        host: pinnedIp,
+        port: 443,
+        path: `${targetUrl.pathname}${targetUrl.search}`,
+        method: "GET",
+        servername: targetUrl.hostname,
+        family: net.isIP(pinnedIp) === 6 ? 6 : 4,
+        timeout: timeoutMs,
+        headers: {
+          Host: targetUrl.host,
+          "User-Agent": "SrinivasJewelleryAuthorizedImporter/1.0",
+          Accept: "text/html,application/json,text/csv;q=0.9",
+        },
+      },
+      (res) => {
+        const status = res.statusCode ?? 500;
+        const location = typeof res.headers.location === "string" ? res.headers.location : undefined;
+        const contentType =
+          typeof res.headers["content-type"] === "string"
+            ? res.headers["content-type"]
+            : "text/plain";
+        const contentLength = Number(res.headers["content-length"] ?? "0");
+        if (contentLength > maxBytes) {
+          res.destroy();
+          reject(new Error("RESPONSE_TOO_LARGE: Remote payload exceeds 5MB safety limit."));
+          return;
+        }
+
+        const chunks: Buffer[] = [];
+        let total = 0;
+        res.on("data", (chunk: Buffer) => {
+          total += chunk.byteLength;
+          if (total > maxBytes) {
+            res.destroy();
+            reject(
+              new Error("RESPONSE_TOO_LARGE: Remote payload exceeded 5MB limit during streaming."),
+            );
+            return;
+          }
+          chunks.push(chunk);
+        });
+        res.on("end", () => {
+          resolve({
+            status,
+            location,
+            contentType,
+            bodyText: Buffer.concat(chunks).toString("utf-8"),
+          });
+        });
+        res.on("error", reject);
+      },
+    );
+
+    req.on("timeout", () => {
+      req.destroy(new Error("TIMEOUT: External import request timed out."));
+    });
+    req.on("error", reject);
+    req.end();
+  });
 }
 
 export async function safeFetchAllowlistedResource(
@@ -212,6 +282,39 @@ export async function safeFetchAllowlistedResource(
     });
     if (!check.ok) {
       throw new Error(`${check.code}: ${check.message}`);
+    }
+
+    if (!options?.fetchImpl) {
+      const pinnedRes = await pinnedHttpsGet(
+        check.url,
+        check.resolvedIp,
+        timeoutMs,
+        maxBytes,
+      );
+      if (pinnedRes.status >= 300 && pinnedRes.status < 400) {
+        if (!pinnedRes.location) {
+          throw new Error(
+            "REDIRECT_MISSING_LOCATION: Upstream redirect did not specify a destination.",
+          );
+        }
+        if (hop === maxRedirects) {
+          throw new Error(
+            "REDIRECT_LIMIT_EXCEEDED: Exceeded maximum redirect hops for external import.",
+          );
+        }
+        currentUrl = new URL(pinnedRes.location, check.url).toString();
+        continue;
+      }
+      if (pinnedRes.status < 200 || pinnedRes.status >= 300) {
+        throw new Error(
+          `UPSTREAM_HTTP_${pinnedRes.status}: Authorized source returned HTTP ${pinnedRes.status}.`,
+        );
+      }
+      return {
+        finalUrl: check.url.toString(),
+        contentType: pinnedRes.contentType,
+        bodyText: pinnedRes.bodyText,
+      };
     }
 
     const res = await fetchFn(check.url.toString(), {

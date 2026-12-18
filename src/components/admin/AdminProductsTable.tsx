@@ -368,7 +368,7 @@ export function AdminProductsTable({
                         <span>Edit</span>
                       </Link>
                       <Link
-                        href={`/en/product/${item.slug}?preview=1`}
+                        href={`/en/preview/${item.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex h-8 items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 text-[11px] font-medium text-stone-800 hover:bg-stone-100"

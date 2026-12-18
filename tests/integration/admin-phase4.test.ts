@@ -159,7 +159,7 @@ describe.runIf(shouldRunLive)("Phase 4 Live Admin Service Integration", () => {
 
     const tempAsset = await createAdminMediaService(OWNER_USER_ID, {
       cloudinaryPublicId: `sjw/test-safe-del-${Date.now()}`,
-      secureUrl: `https://res.cloudinary.com/demo/image/upload/v1/sjw-test-${Date.now()}.webp`,
+      secureUrl: `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim() || "demo"}/image/upload/v1/sjw-test-${Date.now()}.webp`,
       resourceType: "image",
       fileFormat: "webp",
       width: 900,

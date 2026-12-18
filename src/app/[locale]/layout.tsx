@@ -68,13 +68,29 @@ export default async function LocaleLayout({
     getNavigationDataService(),
   ]);
 
+  const clientNamespaces = [
+    "nav",
+    "brand",
+    "common",
+    "catalogue",
+    "availability",
+    "occasions",
+    "pdp",
+    "wishlist",
+  ] as const;
+  const clientMessages = Object.fromEntries(
+    clientNamespaces
+      .filter((ns) => ns in (messages as Record<string, unknown>))
+      .map((ns) => [ns, (messages as Record<string, unknown>)[ns]]),
+  );
+
   return (
     <html
       lang={locale}
       className={`${playfairDisplay.variable} ${inter.variable} ${notoSansTelugu.variable}`}
     >
       <body className="min-h-screen bg-[#FAF7F0] text-[#141210] antialiased selection:bg-[#C5A059] selection:text-[#141210]">
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={clientMessages}>
           <MotionProvider>
             <div className="flex min-h-screen flex-col">
               <SiteHeader

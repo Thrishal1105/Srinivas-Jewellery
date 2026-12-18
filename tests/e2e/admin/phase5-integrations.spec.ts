@@ -19,6 +19,7 @@ test.describe("Phase 5 External Integrations, CSP & Remotion Showcase Controls",
     expect(csp).toContain("frame-ancestors 'none'");
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["x-powered-by"]).toBeUndefined();
   });
 
   test("rejects unauthenticated requests to Phase 5 admin APIs", async ({

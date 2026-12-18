@@ -2,7 +2,7 @@
 
 A premium, bilingual (English & Telugu), catalogue-based jewellery discovery and WhatsApp enquiry platform for **Srinivas Jewellery & Works** (Wanaparthy, Telangana, India), developed by **AutomateZero** using Google Antigravity.
 
-> **Project Status:** Phase 5 — Live Integration Verification & Closure Complete (`jxkpxtvyqkxfoynxzrkm.supabase.co`, `REQUIRE_LIVE_DB=true`: migrations `0001`–`0010` synced, live Cloudinary signed image/video upload + optimization + cleanup verified, live Gemini `gemini-3.5-flash-lite` EN-to-TE draft & manual approval verified, `.csv`/`.xlsx` draft staging & SSRF protection verified, Remotion `BrandLogoReveal` rendered & tested, AES-256-GCM backup + SHA-256 + isolated `pg_restore` verified; GA4, Google Cloud Data API, Search Console, and Sentry intentionally deferred until Phase 7 by owner decision with clean unconfigured runtime/admin behavior; awaiting Phase 5 closure approval before Phase 6).
+> **Project Status:** Phase 6 — Testing & Optimization Verification Complete (`REQUIRE_LIVE_DB=true`, `NEXT_PUBLIC_ALLOW_INDEXING=false`: dedicated `/[locale]/preview/[slug]` SSG/ISR split, client bundle fixture removal, Cloudinary/XLSX/DNS-rebinding hardening, OWASP ZAP `v2.17.1` `0` Critical/High, Playwright Chromium/Chrome + `axe-core` WCAG 2.2 AA + SEO verified, `k6` controlled `10`/`50`-VU remote Supabase calibration & isolated encrypted `pg_restore` drill RTO `215.72s` verified; awaiting business owner UAT sign-off & approval for isolated `100`/`500`/`1,000`-VU high-load environment before Phase 7).
 > **Authoritative Sources:** [AGENTS.md](./AGENTS.md), [docs/source-requirements.md](./docs/source-requirements.md), and [docs/owner-decisions.md](./docs/owner-decisions.md).
 
 ---

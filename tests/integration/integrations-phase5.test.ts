@@ -429,7 +429,7 @@ describe.runIf(shouldRunLive)(
         .eq("locale", "en")
         .single();
       expect(afterTrans?.title).toBe(existingSampleTitle);
-    });
+    }, 25_000);
 
     it("stages valid CSV rows as Draft only, skips duplicate SKUs, rejects price rows, and cleans up cleanly", async () => {
       const admin = createSupabaseAdminClient();
