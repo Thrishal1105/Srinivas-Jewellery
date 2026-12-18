@@ -40,6 +40,10 @@ import {
   safeFetchAllowlistedResource,
   validateSafeExternalUrl,
 } from "@/lib/imports/ssrf-guard";
+import {
+  GeminiUnavailableError,
+  generateTeluguDraft,
+} from "@/lib/gemini/translator";
 import { scrubSentryEvent } from "@/lib/monitoring/sentry-scrub";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { updateAdminProductService } from "@/server/services/admin-service";
@@ -155,6 +159,33 @@ describe("Phase 5 — Cloudinary Signed Upload & Transformation Helpers", () => 
     });
     const resTrans = await translatePost(reqTrans);
     expect([401, 403, 503]).toContain(resTrans.status);
+  });
+
+  it("handles missing GEMINI_API_KEY and deferred GA4/Search Console/Sentry env vars cleanly without crashing", async () => {
+    const prevGem = process.env.GEMINI_API_KEY;
+    const prevGaProp = process.env.GA_PROPERTY_ID;
+    const prevGsc = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+    const prevSentry = process.env.NEXT_PUBLIC_SENTRY_DSN;
+
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GA_PROPERTY_ID;
+    delete process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+    delete process.env.NEXT_PUBLIC_SENTRY_DSN;
+
+    try {
+      await expect(
+        generateTeluguDraft({ titleEn: "22K Gold Haram", context: "product" }),
+      ).rejects.toThrow(GeminiUnavailableError);
+
+      const gaReport = await getGa4TelemetryReport();
+      expect(gaReport.connected).toBe(false);
+      expect(gaReport.activeUsers30d).toBe(0);
+    } finally {
+      if (prevGem) process.env.GEMINI_API_KEY = prevGem;
+      if (prevGaProp) process.env.GA_PROPERTY_ID = prevGaProp;
+      if (prevGsc) process.env.NEXT_PUBLIC_GSC_VERIFICATION = prevGsc;
+      if (prevSentry) process.env.NEXT_PUBLIC_SENTRY_DSN = prevSentry;
+    }
   });
 });
 
