@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Filter, Search, SlidersHorizontal, X } from "lucide-react";
@@ -70,7 +70,7 @@ export function CatalogueExplorer({
   const currentAvailability = initialSearchParams.availability;
   const currentSort = initialSearchParams.sort;
 
-  const [searchDraft, setSearchDraft] = useState(currentQuery);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [items, setItems] = useState<ProductItem[]>(initialResult.items);
   const [total, setTotal] = useState(initialResult.total);
   const [hasMore, setHasMore] = useState(initialResult.hasMore);
@@ -143,7 +143,9 @@ export function CatalogueExplorer({
   };
 
   const clearAllFilters = () => {
-    setSearchDraft("");
+    if (searchInputRef.current) {
+      searchInputRef.current.value = "";
+    }
     router.push(`/${locale}${pathname === "/" ? "" : pathname}`, {
       scroll: false,
     });
@@ -407,9 +409,14 @@ export function CatalogueExplorer({
       <div className="mb-6 flex flex-col gap-3 rounded-xl border border-[#E8E1D5] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         {showSearchBar && (
           <form
+            method="get"
             onSubmit={(e) => {
               e.preventDefault();
-              updateUrlParam({ q: searchDraft });
+              const formData = new FormData(e.currentTarget);
+              const submittedQuery = String(
+                formData.get("q") ?? searchInputRef.current?.value ?? "",
+              );
+              updateUrlParam({ q: submittedQuery });
             }}
             className="flex flex-1 gap-2"
           >
@@ -419,9 +426,10 @@ export function CatalogueExplorer({
                 aria-hidden="true"
               />
               <input
+                ref={searchInputRef}
                 type="search"
-                value={searchDraft}
-                onChange={(e) => setSearchDraft(e.target.value)}
+                name="q"
+                defaultValue={currentQuery}
                 placeholder={tCat("searchEmptyPrompt")}
                 aria-label={tCat("searchTitle")}
                 data-testid="catalogue-search-input"
