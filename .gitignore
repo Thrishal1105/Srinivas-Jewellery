@@ -17,8 +17,20 @@
 .env
 .env.*
 !.env.example
+*service-account*.json
+*credentials*.json
+*.pem
+*.key
 
-# Debug & OS
+# Database dumps & encrypted backups
+/backups/
+*.dump
+*.dump.enc
+*.json.enc
+*.sha256
+
+# Debug, Logs & OS
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -27,6 +39,5 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 /supabase/.temp/
-/backups/
 /remotion/node_modules/
 /remotion/out/

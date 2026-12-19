@@ -2,7 +2,7 @@
 
 A premium, bilingual (English & Telugu), catalogue-based jewellery discovery and WhatsApp enquiry platform for **Srinivas Jewellery & Works** (Wanaparthy, Telangana, India), developed by **AutomateZero** using Google Antigravity.
 
-> **Project Status:** Phase 6 — Testing & Optimization Verification Complete (`REQUIRE_LIVE_DB=true`, `NEXT_PUBLIC_ALLOW_INDEXING=false`: dedicated `/[locale]/preview/[slug]` SSG/ISR split, client bundle fixture removal, Cloudinary/XLSX/DNS-rebinding hardening, OWASP ZAP `v2.17.1` `0` Critical/High, Playwright Chromium/Chrome + `axe-core` WCAG 2.2 AA + SEO verified, `k6` controlled `10`/`50`-VU remote Supabase calibration & isolated encrypted `pg_restore` drill RTO `215.72s` verified; awaiting business owner UAT sign-off & approval for isolated `100`/`500`/`1,000`-VU high-load environment before Phase 7).
+> **Project Status:** Phase 6 Closed (Revised Scope) / Phase 7 Deployment Planning (`main` @ `eda7eea`, `REQUIRE_LIVE_DB=true`, `NEXT_PUBLIC_ALLOW_INDEXING=false`: `57/57` Vitest, `23/23` Playwright Chromium, `107/107` routes, `0` CVEs, OWASP ZAP `0` Critical/High, `10`-VU calibration passed, isolated `pg_restore` RTO `215.72s`. By owner decision for a local jewellery store, mandatory `100`/`500`/`1,000`-VU stress tests are removed, `50`-VU `p95` threshold cross and current Lighthouse scores are accepted for deployment planning with optimization backlog retained, Firefox/WebKit checks are deferred to CI, and Docker/WSL2 installation for local stress testing is omitted; awaiting approval of `phase7_implementation_plan.md`).
 > **Authoritative Sources:** [AGENTS.md](./AGENTS.md), [docs/source-requirements.md](./docs/source-requirements.md), and [docs/owner-decisions.md](./docs/owner-decisions.md).
 
 ---
