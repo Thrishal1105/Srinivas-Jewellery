@@ -221,22 +221,34 @@ export function AdminSettingsManager({
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-medium text-stone-700">Google Maps Link</label>
+            <label className="block text-xs font-medium text-stone-700">
+              Google Maps Directions Link
+            </label>
             <input
               type="url"
               value={googleMapsLink}
               onChange={(e) => setGoogleMapsLink(e.target.value)}
+              placeholder="https://maps.app.goo.gl/..."
               className="mt-1 h-9 w-full rounded-md border border-stone-300 px-3 text-xs"
             />
+            <p className="mt-1 text-[11px] text-stone-500">
+              External directions URL used by &ldquo;Open in Google Maps&rdquo;.
+            </p>
           </div>
           <div>
-            <label className="block text-xs font-medium text-stone-700">Google Maps Embed URL</label>
+            <label className="block text-xs font-medium text-stone-700">
+              Google Maps Embed URL
+            </label>
             <input
-              type="url"
+              type="text"
               value={googleMapsEmbedUrl}
               onChange={(e) => setGoogleMapsEmbedUrl(e.target.value)}
+              placeholder="https://www.google.com/maps/embed?pb=... or paste <iframe>"
               className="mt-1 h-9 w-full rounded-md border border-stone-300 px-3 text-xs"
             />
+            <p className="mt-1 text-[11px] text-stone-500">
+              Strict https://www.google.com/maps/embed URL for homepage &amp; contact map frame.
+            </p>
           </div>
           <div>
             <label className="block text-xs font-medium text-stone-700">
@@ -246,8 +258,12 @@ export function AdminSettingsManager({
               type="url"
               value={googleBusinessProfileUrl}
               onChange={(e) => setGoogleBusinessProfileUrl(e.target.value)}
+              placeholder="https://g.page/r/.../review"
               className="mt-1 h-9 w-full rounded-md border border-stone-300 px-3 text-xs"
             />
+            <p className="mt-1 text-[11px] text-stone-500">
+              Independent customer review URL linked from Reviews section.
+            </p>
           </div>
         </div>
       </section>

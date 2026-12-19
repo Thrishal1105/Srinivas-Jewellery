@@ -6,7 +6,7 @@ import {
   isCloudinaryConfigured,
 } from "@/lib/cloudinary/config";
 import {
-  checkSlidingWindowRateLimit,
+  checkDistributedRateLimit,
   getClientIpFromRequest,
 } from "@/lib/rate-limit";
 import { apiErrorJson } from "@/lib/validation/catalogue";
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
 
   const ip = getClientIpFromRequest(request);
-  const rl = checkSlidingWindowRateLimit({
+  const rl = await checkDistributedRateLimit({
     key: `admin-media-sign:${ip}:${auth.context.userId}`,
     limit: 30,
     windowMs: 60_000,

@@ -84,6 +84,8 @@
     "locationTitle": "Visit Our Wanaparthy Showroom",
     "locationSubtitle": "Experience our collections in person beside Sai Hospital, Shankar Ganj.",
     "directionsCta": "Open in Google Maps",
+    "mapFrameTitle": "Srinivas Jewellery & Works Showroom Map",
+    "mapFallback": "Interactive Google Maps view will appear here once a valid Google Maps embed URL is saved in Business Settings.",
     "viewAll": "View All"
   },
   "catalogue": {

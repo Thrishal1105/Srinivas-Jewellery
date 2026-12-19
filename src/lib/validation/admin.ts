@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  extractIframeSrcAttribute,
+  isSafeHttpsUrl,
+  sanitizeGoogleMapsEmbedUrl,
+} from "@/lib/validation/maps";
 
 export const productMediaInputSchema = z.object({
   mediaId: z.string().uuid(),
@@ -197,9 +202,40 @@ export const adminSettingsPatchSchema = z.object({
   addressTe: z.string().trim().max(350).optional().nullable(),
   businessHoursEn: z.string().trim().max(150).optional().nullable(),
   businessHoursTe: z.string().trim().max(180).optional().nullable(),
-  googleMapsEmbedUrl: z.string().trim().url().optional().nullable(),
-  googleMapsLink: z.string().trim().url().optional().nullable(),
-  googleBusinessProfileUrl: z.string().trim().url().optional().nullable(),
+  googleMapsEmbedUrl: z
+    .preprocess((val) => {
+      if (val === undefined || val === null) return val;
+      if (typeof val !== "string") return val;
+      const trimmed = val.trim();
+      if (!trimmed) return null;
+      return extractIframeSrcAttribute(trimmed) ?? trimmed;
+    }, z
+      .string()
+      .max(1000)
+      .refine((s) => sanitizeGoogleMapsEmbedUrl(s) !== null, {
+        message:
+          "Google Maps Embed URL must be a valid https://www.google.com/maps/embed URL (or paste the full <iframe> embed snippet).",
+      })
+      .nullable())
+    .optional(),
+  googleMapsLink: z
+    .string()
+    .trim()
+    .url()
+    .refine((u) => isSafeHttpsUrl(u), {
+      message: "Google Maps Link must be a valid https:// URL.",
+    })
+    .optional()
+    .nullable(),
+  googleBusinessProfileUrl: z
+    .string()
+    .trim()
+    .url()
+    .refine((u) => isSafeHttpsUrl(u), {
+      message: "Google Business Review Link must be a valid https:// URL.",
+    })
+    .optional()
+    .nullable(),
   socialLinksJson: z.record(z.string(), z.string()).optional(),
   floatingWhatsappEnabled: z.boolean().optional(),
   metalRateBarEnabled: z.boolean().optional(),
@@ -273,27 +309,56 @@ export const adminCollectionSaveSchema = z.object({
   status: z.enum(["draft", "published"]).default("draft"),
 });
 
-export const adminMediaCreateSchema = z.object({
-  cloudinaryPublicId: z.string().trim().min(2).max(240),
-  secureUrl: z
-    .string()
-    .trim()
-    .url()
-    .refine(
-      (url) => url.startsWith("https://res.cloudinary.com/") || url.startsWith("/images/"),
-      "Media URL must be an HTTPS Cloudinary URL.",
-    ),
-  resourceType: z.enum(["image", "video"]),
-  fileFormat: z.enum(["jpg", "jpeg", "png", "webp", "avif", "mp4", "webm", "mov"]),
-  width: z.number().int().positive().max(10000),
-  height: z.number().int().positive().max(10000),
-  fileSizeBytes: z.number().int().positive().max(55_000_000),
-  altTextEn: z.string().trim().max(250).optional().nullable(),
-  altTextTe: z.string().trim().max(280).optional().nullable(),
-  sourceReference: z.string().trim().max(300).optional().nullable(),
-  usagePermission: z.string().trim().min(2).max(120).default("owner_verified"),
-  isAiGenerated: z.boolean().default(false),
-});
+export const adminMediaCreateSchema = z
+  .object({
+    cloudinaryPublicId: z.string().trim().min(2).max(240),
+    secureUrl: z
+      .string()
+      .trim()
+      .url()
+      .refine(
+        (url) => url.startsWith("https://res.cloudinary.com/"),
+        "Media URL must be an HTTPS Cloudinary URL.",
+      ),
+    resourceType: z.enum(["image", "video"]),
+    fileFormat: z.enum(["jpg", "jpeg", "png", "webp", "avif", "mp4", "webm", "mov"]),
+    width: z.number().int().positive().max(10000),
+    height: z.number().int().positive().max(10000),
+    fileSizeBytes: z.number().int().positive().max(52_428_800),
+    altTextEn: z.string().trim().max(250).optional().nullable(),
+    altTextTe: z.string().trim().max(280).optional().nullable(),
+    sourceReference: z.string().trim().max(300).optional().nullable(),
+    usagePermission: z.string().trim().min(2).max(120).default("owner_verified"),
+    isAiGenerated: z.boolean().default(false),
+  })
+  .superRefine((data, ctx) => {
+    const imageFormats = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+    const videoFormats = new Set(["mp4", "webm", "mov"]);
+    if (data.resourceType === "image") {
+      if (!imageFormats.has(data.fileFormat)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["fileFormat"],
+          message: "Image assets only support jpg, jpeg, png, webp, or avif.",
+        });
+      }
+      if (data.fileSizeBytes > 10 * 1024 * 1024) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["fileSizeBytes"],
+          message: "Image assets cannot exceed 10 MB.",
+        });
+      }
+    } else {
+      if (!videoFormats.has(data.fileFormat)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["fileFormat"],
+          message: "Video assets only support mp4, webm, or mov.",
+        });
+      }
+    }
+  });
 
 export const adminMediaUpdateSchema = z.object({
   id: z.string().uuid(),

@@ -21,7 +21,10 @@ vi.mock("next/cache", () => ({
 import { createAdminMediaService } from "@/server/services/admin-cms-service";
 import { parseXlsxImportRows, validateNormalizedImportRow } from "@/lib/imports/parser";
 import { safeFetchAllowlistedResource, validateSafeExternalUrl } from "@/lib/imports/ssrf-guard";
-import { checkSlidingWindowRateLimit } from "@/lib/rate-limit";
+import {
+  checkDistributedRateLimit,
+  checkSlidingWindowRateLimit,
+} from "@/lib/rate-limit";
 import { buildProductJsonLd } from "@/lib/seo-schema";
 import { adminMediaCreateSchema } from "@/lib/validation/admin";
 
@@ -69,6 +72,30 @@ describe("Phase 6 Security Hardening — Media Ownership, SSRF, Parsing, XSS & R
         width: 1280,
         height: 720,
         fileSizeBytes: 60_000_000,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminMediaCreateSchema.safeParse({
+        cloudinaryPublicId: "srinivas-jewellery/dev/products/mismatch-img",
+        secureUrl: "https://res.cloudinary.com/demo/image/upload/v1/clip.mp4",
+        resourceType: "image",
+        fileFormat: "mp4",
+        width: 800,
+        height: 800,
+        fileSizeBytes: 1000,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminMediaCreateSchema.safeParse({
+        cloudinaryPublicId: "srinivas-jewellery/dev/products/oversized-img",
+        secureUrl: "https://res.cloudinary.com/demo/image/upload/v1/big.webp",
+        resourceType: "image",
+        fileFormat: "webp",
+        width: 1000,
+        height: 1000,
+        fileSizeBytes: 11 * 1024 * 1024,
       }).success,
     ).toBe(false);
 
@@ -178,6 +205,62 @@ describe("Phase 6 Security Hardening — Media Ownership, SSRF, Parsing, XSS & R
     const blocked = checkSlidingWindowRateLimit({ key: rlKey, limit: 2, windowMs: 60_000 });
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+  });
+
+  it("supports distributed Upstash Redis rate limiting with safe in-memory fallback", async () => {
+    const fallbackKey = `dist-fb-${crypto.randomUUID()}`;
+    const fb1 = await checkDistributedRateLimit({
+      key: fallbackKey,
+      limit: 1,
+      windowMs: 60_000,
+    });
+    const fb2 = await checkDistributedRateLimit({
+      key: fallbackKey,
+      limit: 1,
+      windowMs: 60_000,
+    });
+    expect(fb1.allowed).toBe(true);
+    expect(fb2.allowed).toBe(false);
+
+    const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const prevTok = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ result: 0 }, { result: 1 }, { result: 1 }, { result: 1 }]),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ result: 0 }, { result: 2 }, { result: 1 }, { result: 1 }]),
+          { status: 200 },
+        ),
+      );
+    process.env.UPSTASH_REDIS_REST_URL = "https://mock-upstash.upstash.io";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "mock-token";
+    try {
+      const okRes = await checkDistributedRateLimit({
+        key: "upstash-check",
+        limit: 2,
+        windowMs: 60_000,
+      });
+      const blockedRes = await checkDistributedRateLimit({
+        key: "upstash-check",
+        limit: 2,
+        windowMs: 60_000,
+      });
+      expect(okRes.allowed).toBe(true);
+      expect(blockedRes.allowed).toBe(false);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      fetchSpy.mockRestore();
+      if (prevUrl) process.env.UPSTASH_REDIS_REST_URL = prevUrl;
+      else delete process.env.UPSTASH_REDIS_REST_URL;
+      if (prevTok) process.env.UPSTASH_REDIS_REST_TOKEN = prevTok;
+      else delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    }
   });
 });
 

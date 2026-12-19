@@ -1,5 +1,6 @@
 import "server-only";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
+import { sanitizeGoogleMapsEmbedUrl } from "@/lib/validation/maps";
 import type {
   DbHomepageSectionRow,
   DbPublicMetalRateRow,
@@ -128,6 +129,7 @@ export async function dbGetSiteSettings(): Promise<SiteSettings | null> {
     googleMapsUrl:
       row.google_maps_link ??
       "https://maps.google.com/?q=Shankar+Ganj+Wanaparthy+Telangana",
+    googleMapsEmbedUrl: sanitizeGoogleMapsEmbedUrl(row.google_maps_embed_url),
     googleBusinessProfileUrl:
       row.google_business_profile_url ??
       "https://maps.google.com/?q=Srinivas+Jewellery+Wanaparthy",

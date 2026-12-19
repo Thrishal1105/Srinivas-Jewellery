@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  checkSlidingWindowRateLimit,
+  checkDistributedRateLimit,
   getClientIpFromRequest,
 } from "@/lib/rate-limit";
 import {
@@ -18,7 +18,7 @@ import {
 export async function GET(request: Request) {
   try {
     const ip = getClientIpFromRequest(request);
-    const rate = checkSlidingWindowRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `api-search:${ip}`,
       limit: 60,
       windowMs: 60_000,

@@ -29,6 +29,7 @@ export const SITE_SETTINGS: SiteSettings = {
     te: "ప్రతి రోజు: ఉదయం 10:00 – సాయంత్రం 7:00",
   },
   googleMapsUrl: "https://maps.google.com/?q=Shankar+Ganj+Wanaparthy+Telangana",
+  googleMapsEmbedUrl: null,
   googleBusinessProfileUrl: "https://maps.google.com/?q=Srinivas+Jewellery+Wanaparthy",
   socialLinks: {},
   tagline: {

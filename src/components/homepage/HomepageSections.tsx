@@ -26,6 +26,7 @@ import {
 } from "@/server/services/content-service";
 import { buildStoreJsonLd } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ShowroomMapEmbed } from "@/components/common/ShowroomMapEmbed";
 import {
   buildCustomRepairWhatsAppUrl,
   buildGeneralWhatsAppUrl,
@@ -514,16 +515,13 @@ export async function HomepageSections({ locale }: { locale: AppLocale }) {
             </Button>
           </div>
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-[#E8E1D5] bg-[#FAF7F0] p-6 text-center">
-              <MapPin className="mx-auto h-10 w-10 text-[#722F37]" aria-hidden="true" />
-              <p className="mt-3 font-display text-lg font-semibold text-[#141210]">
-                {tBrand("name")}
-              </p>
-              <p className="mt-1 text-sm text-[#4A433D]">{tBrand("address")}</p>
-              <p className="mt-3 text-xs text-[#7A591E]">
-                Interactive Google Maps iframe activates once verified exact coordinates URL is supplied.
-              </p>
-            </div>
+            <ShowroomMapEmbed
+              embedUrl={siteSettings.googleMapsEmbedUrl}
+              businessName={tBrand("name")}
+              address={tBrand("address")}
+              frameTitle={tHome("mapFrameTitle")}
+              fallbackHint={tHome("mapFallback")}
+            />
           </div>
         </div>
       </section>

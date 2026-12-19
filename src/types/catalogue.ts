@@ -125,6 +125,7 @@ export interface SiteSettings {
   address: LocalizedText;
   businessHours: LocalizedText;
   googleMapsUrl: string;
+  googleMapsEmbedUrl?: string | null;
   googleBusinessProfileUrl: string;
   socialLinks: {
     instagram?: string;

@@ -4,6 +4,7 @@ import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import { getSiteSettingsService } from "@/server/services/content-service";
 import { Button } from "@/components/ui/button";
+import { ShowroomMapEmbed } from "@/components/common/ShowroomMapEmbed";
 
 export async function generateMetadata({
   params,
@@ -99,16 +100,14 @@ export default async function ContactPage({
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E8E1D5] bg-white p-8 text-center">
-          <MapPin className="h-12 w-12 text-[#722F37]" aria-hidden="true" />
-          <h2 className="mt-4 font-display text-xl font-semibold text-[#141210]">
-            Shankar Ganj, Wanaparthy
-          </h2>
-          <p className="mt-2 text-sm text-[#4A433D]">{tBrand("address")}</p>
-          <p className="mt-4 text-xs text-[#7A591E]">
-            Interactive embedded map will be connected once verified Google Maps embed coordinates are supplied.
-          </p>
-        </div>
+        <ShowroomMapEmbed
+          embedUrl={siteSettings.googleMapsEmbedUrl}
+          businessName={tBrand("name")}
+          address={tBrand("address")}
+          landmarkHeading="Shankar Ganj, Wanaparthy"
+          frameTitle={tHome("mapFrameTitle")}
+          fallbackHint={tHome("mapFallback")}
+        />
       </div>
     </main>
   );

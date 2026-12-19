@@ -30,10 +30,23 @@ test.describe("Homepage Sections & Metal Rates Bar Policy", () => {
     await expect(page.getByText("Shop by Category")).toBeVisible();
     await expect(page.getByText("Featured Collections")).toBeVisible();
     await expect(page.getByText("Visit Our Wanaparthy Showroom")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open in Google Maps" })).toBeVisible();
+    await expect(
+      page.getByText(
+        "Interactive Google Maps view will appear here once a valid Google Maps embed URL is saved in Business Settings.",
+      ),
+    ).toBeVisible();
 
     await page.goto("/te");
     await expect(page.locator("header")).toContainText("శ్రీనివాస జ్యూవెల్లరి & వర్క్స్");
     await expect(page.getByText("లోహం ప్రకారం ఆభరణాలు")).toBeVisible();
     await expect(page.getByText("మా వనపర్తి షోరూమ్‌ను సందర్శించండి")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "గూగుల్ మ్యాప్స్‌లో చూడండి" }),
+    ).toBeVisible();
+
+    await page.goto("/en/contact");
+    await expect(page.getByRole("link", { name: "Open in Google Maps" })).toBeVisible();
+    await expect(page.locator('iframe[src*="width="]')).toHaveCount(0);
   });
 });
