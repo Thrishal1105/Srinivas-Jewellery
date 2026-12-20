@@ -79,6 +79,7 @@ const ALL_20_ADMIN_ROUTES = [
   "/admin/security",
   "/admin/logs",
   "/admin/backups",
+  "/admin/help",
 ];
 
 test.describe("Admin Panel Security & Accessibility (Public / Unauthenticated)", () => {
@@ -234,10 +235,12 @@ test.describe("Admin Panel Authenticated E2E Workflows (All 20 Modules)", () => 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/admin");
 
-    await expect(page.getByRole("heading", { name: "Owner Dashboard" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Owner Sign In" })).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Your jewellery workspace." }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Verify TOTP MFA" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sign Out" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 
     const axeDashboard = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -250,12 +253,14 @@ test.describe("Admin Panel Authenticated E2E Workflows (All 20 Modules)", () => 
     for (const route of ALL_20_ADMIN_ROUTES) {
       await page.goto(route);
       await expect(page).toHaveURL(new RegExp(`${route}$`));
-      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator("h1").first()).toBeVisible();
     }
 
     for (const vp of [
+      { width: 320, height: 640 },
       { width: 375, height: 812 },
       { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
       { width: 1440, height: 900 },
     ]) {
       await page.setViewportSize(vp);
@@ -291,6 +296,7 @@ test.describe("Admin Panel Authenticated E2E Workflows (All 20 Modules)", () => 
     // 1. Create draft product via UI
     await page.goto("/admin/products/new");
     await page.locator("#prod-title-en").fill("E2E Temple Gold Ring");
+    await page.locator("summary", { hasText: "Advanced product options" }).click();
     await page.locator("#prod-sku").fill(sku);
     await page.locator("#prod-slug").fill(slug);
     await page.getByRole("button", { name: "Add Images" }).click();
@@ -298,7 +304,7 @@ test.describe("Admin Panel Authenticated E2E Workflows (All 20 Modules)", () => 
     await modal.locator("div.grid button").first().click();
     await modal.getByRole("button", { name: /Confirm Selection/i }).click();
 
-    await page.getByRole("button", { name: "Save Draft" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page).toHaveURL(/\/admin\/products\/[0-9a-f-]+$/, { timeout: 15_000 });
 
     // 2. Preview (?preview=1) renders uncached AAL2 draft preview banner
@@ -308,7 +314,7 @@ test.describe("Admin Panel Authenticated E2E Workflows (All 20 Modules)", () => 
 
     // 3. Publish -> Archive -> Restore via UI
     await page.goBack();
-    await page.getByRole("button", { name: "Save & Publish" }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText(/Product published and storefront caches revalidated/i)).toBeVisible({
       timeout: 15_000,
     });
@@ -316,7 +322,7 @@ test.describe("Admin Panel Authenticated E2E Workflows (All 20 Modules)", () => 
     await page.getByRole("button", { name: "Archive" }).click();
     await expect(page.getByText(/Product archived cleanly/i)).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("button", { name: "Restore Product" }).click();
+    await page.getByRole("button", { name: "Restore" }).click();
     await expect(page.getByText(/Product restored to Draft status/i)).toBeVisible({
       timeout: 15_000,
     });

@@ -90,6 +90,15 @@
 - [x] Execute isolated PostgreSQL encrypted backup & restoration drill (`sjw_phase5_restore_verify`, AES-256-GCM + SHA-256 verified, `22` tables / `31` products / `42` RLS policies / `1` profile restored cleanly, measured RTO `215.72s`, Auth & off-Cloudinary media binaries documented as pre-launch DR prerequisites, `CRON_SECRET` marked unused)
 - [x] Close Phase 6 under revised business requirements and proceed to Phase 7 deployment planning (final live business content UAT & launch sign-off tracked under Phase 7 pre-launch gate)
 
+## Owner-Friendly Admin Panel Redesign (Local Only — Pending Push Approval)
+- [x] Implement 6-item sidebar (`Overview`, `Jewellery`, `Media library`, `Website content`, `Metal rates`, `Business settings` + `Help & support` / `Sign out`) and warm ivory/gold/charcoal design system (`Playfair Display` + `Inter`)
+- [x] Redesign Overview dashboard with compact hero (`logo-emblem.webp`), 4 live summary cards, quick actions, recent jewellery/photos, and plain-English activity
+- [x] Redesign Jewellery management (visual card grid default, compact bulk table toggle, Search + Category + collapsible Filters, grouped sub-tabs, `Load more`) and simplified 5-section Add/Edit form (collapsible Advanced options, unsaved-changes guard)
+- [x] Redesign Media library (multi-file upload with per-file progress & retry, Search/type/usage filters, slide-over detail drawer showing where used, safe delete)
+- [x] Group Website content (`Homepage | Website pages | Menu | Reviews | Translations`), simplify Metal rates & Business settings (+ 6-card Advanced settings hub), clean stale Phase-5 text, and add `/admin/help`
+- [x] Verify `lint` (`0/0`), `typecheck` (`0`), `61/61` Vitest (`RUN_LIVE_SUPABASE=true`), `107/107` production build, `23/23` Playwright E2E (`320–1440px` zero overflow, `axe-core` WCAG 2.2 AA), clean DB state (`31/31` published products, sole owner restored), and capture desktop/mobile screenshots
+- [ ] Owner visual review & approval before pushing redesigned admin panel to GitHub / deploying to Vercel
+
 ## Phase 7 — Production Deployment (`prompts/07-deployment.md`)
 - [ ] Verify commercial production hosting plan (non-Hobby Vercel), custom domain, and HTTPS
 - [ ] Configure GitHub Actions CI/CD (lint, typecheck, test, build)

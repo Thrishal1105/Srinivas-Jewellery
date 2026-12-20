@@ -10,8 +10,8 @@ export default async function AdminNewProductPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Add New Jewellery Product"
-        description="New items stage as Draft by default unless explicitly published with at least 1 image."
+        title="Add jewellery"
+        description="Add photos, details and availability. New items start as drafts until you publish them."
       />
       {!data ? (
         <AdminAlertBanner type="info" message="Supabase environment configuration required." />

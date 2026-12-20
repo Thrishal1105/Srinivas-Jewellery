@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { inter } from "@/lib/fonts";
+import { inter, playfairDisplay } from "@/lib/fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -16,8 +16,8 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
+    <html lang="en" className={`${inter.variable} ${playfairDisplay.variable}`}>
+      <body className="min-h-screen bg-[#FAF7F0] font-sans text-[#141210] antialiased">
         {children}
       </body>
     </html>

@@ -123,7 +123,7 @@ describe("Phase 4 Admin Validation & Shell Security Contracts", () => {
     );
 
     expect(signOutSrc).toContain('variant="outlineDark"');
-    expect(signOutSrc).toContain("text-stone-900");
+    expect(signOutSrc).toContain("text-[#141210]");
     expect(shellSrc).toContain("!isAal2Verified && isConfigured");
   });
 });
@@ -146,7 +146,7 @@ describe.runIf(shouldRunLive)("Phase 4 Live Admin Service Integration", () => {
       await admin.from("audit_logs").delete().eq("entity_id", mid);
       await admin.from("media_library").delete().eq("id", mid);
     }
-  });
+  }, 25_000);
 
   it("updates product media/collections/attributes, restores archived products, runs bulk actions, and enforces media Safe Delete", async () => {
     const admin = createSupabaseAdminClient();

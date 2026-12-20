@@ -22,7 +22,23 @@ export interface AdminDashboardStats {
   madeToOrderCount: number;
   categoriesCount: number;
   collectionsCount: number;
+  mediaCount: number;
   missingTeluguProducts: number;
+  recentProducts: Array<{
+    id: string;
+    titleEn: string;
+    materialName: string;
+    categoryName: string;
+    status: PublicationStatus;
+    primaryImageUrl: string | null;
+  }>;
+  recentMedia: Array<{
+    id: string;
+    secureUrl: string;
+    altTextEn: string | null;
+    cloudinaryPublicId: string;
+    resourceType: MediaResourceType;
+  }>;
   latestMetalRates: Array<{
     id: string;
     metalType: MetalRateType;
@@ -66,7 +82,14 @@ export interface AdminProductListItem {
   primaryImageUrl: string | null;
   imageCount: number;
   hasVideo: boolean;
+  collectionIds?: string[];
   updatedAt: string;
+}
+
+export interface AdminMediaUsageRef {
+  kind: "product" | "material" | "category" | "collection" | "site_logo";
+  label: string;
+  href: string;
 }
 
 export interface AdminMediaItem {
@@ -83,6 +106,7 @@ export interface AdminMediaItem {
   sourceReference: string | null;
   usagePermission: string;
   isAiGenerated: boolean;
+  usages?: AdminMediaUsageRef[];
   createdAt: string;
 }
 
@@ -353,13 +377,17 @@ export async function repoGetDashboardStats(): Promise<AdminDashboardStats> {
     { data: productsRows },
     { count: categoriesCount },
     { count: collectionsCount },
+    { count: mediaCount },
     { data: ratesRows },
     { data: logsRows },
     { data: teRows },
+    { data: recentProductsRows },
+    { data: recentMediaRows },
   ] = await Promise.all([
     admin.from("products").select("id, status, is_archived, availability_status"),
     admin.from("categories").select("*", { count: "exact", head: true }),
     admin.from("collections").select("*", { count: "exact", head: true }),
+    admin.from("media_library").select("*", { count: "exact", head: true }),
     admin
       .from("metal_rates")
       .select("id, metal_type, rate_inr, unit, recorded_at")
@@ -374,6 +402,19 @@ export async function repoGetDashboardStats(): Promise<AdminDashboardStats> {
       .from("product_translations")
       .select("product_id, locale, is_approved")
       .eq("locale", "te"),
+    admin
+      .from("products")
+      .select(
+        "id, status, updated_at, materials(name_en), categories(name_en), product_translations(locale, title), product_media(media_role, is_primary, media_library!product_media_media_id_fkey(secure_url))",
+      )
+      .eq("is_archived", false)
+      .order("created_at", { ascending: false })
+      .limit(4),
+    admin
+      .from("media_library")
+      .select("id, secure_url, alt_text_en, cloudinary_public_id, resource_type")
+      .order("created_at", { ascending: false })
+      .limit(4),
   ]);
 
   const products = productsRows ?? [];
@@ -408,7 +449,40 @@ export async function repoGetDashboardStats(): Promise<AdminDashboardStats> {
     madeToOrderCount: activeProducts.filter((p) => p.availability_status === "made_to_order").length,
     categoriesCount: categoriesCount ?? 0,
     collectionsCount: collectionsCount ?? 0,
+    mediaCount: mediaCount ?? 0,
     missingTeluguProducts: activeProducts.filter((p) => !approvedTeIds.has(String(p.id))).length,
+    recentProducts: (recentProductsRows ?? []).map((row) => {
+      const trs = (row.product_translations ?? []) as Array<{ locale: string; title: string }>;
+      const enTr = trs.find((t) => t.locale === "en");
+      const media = (row.product_media ?? []) as Array<{
+        media_role: string;
+        is_primary: boolean;
+        media_library?: { secure_url?: string } | null;
+      }>;
+      const images = media.filter((m) => m.media_role === "image");
+      const primary = images.find((m) => m.is_primary) ?? images[0];
+      return {
+        id: String(row.id),
+        titleEn: enTr?.title ?? "Untitled jewellery",
+        materialName:
+          row.materials && typeof row.materials === "object" && "name_en" in row.materials
+            ? String((row.materials as { name_en?: string }).name_en ?? "")
+            : "",
+        categoryName:
+          row.categories && typeof row.categories === "object" && "name_en" in row.categories
+            ? String((row.categories as { name_en?: string }).name_en ?? "")
+            : "",
+        status: row.status as PublicationStatus,
+        primaryImageUrl: primary?.media_library?.secure_url ?? null,
+      };
+    }),
+    recentMedia: (recentMediaRows ?? []).map((m) => ({
+      id: String(m.id),
+      secureUrl: String(m.secure_url),
+      altTextEn: m.alt_text_en ? String(m.alt_text_en) : null,
+      cloudinaryPublicId: String(m.cloudinary_public_id),
+      resourceType: m.resource_type as MediaResourceType,
+    })),
     latestMetalRates: (["gold_22k", "gold_24k", "silver"] as const)
       .map((t) => latestByType.get(t))
       .filter((v): v is AdminDashboardStats["latestMetalRates"][number] => Boolean(v)),
@@ -433,7 +507,7 @@ export async function repoListAdminProducts(): Promise<AdminProductListItem[]> {
   const { data, error } = await admin
     .from("products")
     .select(
-      "id, sku, slug, material_id, category_id, occasion, purity_code, weight_grams, availability_status, is_featured, is_bestseller, status, is_archived, updated_at, materials(name_en), categories(name_en), product_translations(locale, title, is_approved), product_media(media_role, is_primary, media_library!product_media_media_id_fkey(secure_url))",
+      "id, sku, slug, material_id, category_id, occasion, purity_code, weight_grams, availability_status, is_featured, is_bestseller, status, is_archived, updated_at, materials(name_en), categories(name_en), product_translations(locale, title, is_approved), product_collections(collection_id), product_media(media_role, is_primary, media_library!product_media_media_id_fkey(secure_url))",
     )
     .order("updated_at", { ascending: false })
     .limit(500);
@@ -484,6 +558,9 @@ export async function repoListAdminProducts(): Promise<AdminProductListItem[]> {
       primaryImageUrl: primary?.media_library?.secure_url ?? null,
       imageCount: images.length,
       hasVideo: media.some((m) => m.media_role === "video"),
+      collectionIds: ((row.product_collections ?? []) as Array<{ collection_id: string }>).map(
+        (c) => String(c.collection_id),
+      ),
       updatedAt: String(row.updated_at),
     };
   });
@@ -596,29 +673,102 @@ export async function repoGetAdminProductById(
 
 export async function repoListMediaLibrary(): Promise<AdminMediaItem[]> {
   const admin = createSupabaseAdminClient();
-  const { data, error } = await admin
-    .from("media_library")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(500);
+  const [
+    { data, error },
+    { data: pmRows },
+    { data: matRows },
+    { data: catRows },
+    { data: colRows },
+    { data: settingsRow },
+  ] = await Promise.all([
+    admin.from("media_library").select("*").order("created_at", { ascending: false }).limit(500),
+    admin
+      .from("product_media")
+      .select("media_id, product_id, products(product_translations(locale, title))")
+      .limit(2000),
+    admin.from("materials").select("id, name_en, cover_media_id"),
+    admin.from("categories").select("id, name_en, image_media_id"),
+    admin.from("collections").select("id, name_en, banner_media_id, promo_video_media_id"),
+    admin.from("site_settings").select("logo_media_id").eq("id", 1).maybeSingle(),
+  ]);
 
   if (error) throw error;
-  return (data ?? []).map((row) => ({
-    id: String(row.id),
-    cloudinaryPublicId: String(row.cloudinary_public_id),
-    secureUrl: String(row.secure_url),
-    resourceType: row.resource_type as MediaResourceType,
-    fileFormat: String(row.file_format),
-    width: Number(row.width),
-    height: Number(row.height),
-    fileSizeBytes: Number(row.file_size_bytes),
-    altTextEn: row.alt_text_en ? String(row.alt_text_en) : null,
-    altTextTe: row.alt_text_te ? String(row.alt_text_te) : null,
-    sourceReference: row.source_reference ? String(row.source_reference) : null,
-    usagePermission: String(row.usage_permission),
-    isAiGenerated: Boolean(row.is_ai_generated),
-    createdAt: String(row.created_at),
-  }));
+
+  const usageMap = new Map<string, AdminMediaUsageRef[]>();
+  const addUsage = (mediaId: string | null | undefined, ref: AdminMediaUsageRef) => {
+    if (!mediaId) return;
+    const key = String(mediaId);
+    const list = usageMap.get(key) ?? [];
+    if (!list.some((x) => x.kind === ref.kind && x.href === ref.href)) {
+      list.push(ref);
+      usageMap.set(key, list);
+    }
+  };
+
+  for (const pm of pmRows ?? []) {
+    const prod = pm.products as { product_translations?: Array<{ locale: string; title: string }> } | null;
+    const enTitle =
+      prod?.product_translations?.find((t) => t.locale === "en")?.title ?? "Jewellery item";
+    addUsage(String(pm.media_id), {
+      kind: "product",
+      label: enTitle,
+      href: `/admin/products/${pm.product_id}`,
+    });
+  }
+  for (const m of matRows ?? []) {
+    addUsage(m.cover_media_id ? String(m.cover_media_id) : null, {
+      kind: "material",
+      label: `${m.name_en} (Material)`,
+      href: "/admin/materials",
+    });
+  }
+  for (const c of catRows ?? []) {
+    addUsage(c.image_media_id ? String(c.image_media_id) : null, {
+      kind: "category",
+      label: `${c.name_en} (Category)`,
+      href: "/admin/categories",
+    });
+  }
+  for (const col of colRows ?? []) {
+    addUsage(col.banner_media_id ? String(col.banner_media_id) : null, {
+      kind: "collection",
+      label: `${col.name_en} (Collection)`,
+      href: "/admin/collections",
+    });
+    addUsage(col.promo_video_media_id ? String(col.promo_video_media_id) : null, {
+      kind: "collection",
+      label: `${col.name_en} (Collection video)`,
+      href: "/admin/collections",
+    });
+  }
+  if (settingsRow?.logo_media_id) {
+    addUsage(String(settingsRow.logo_media_id), {
+      kind: "site_logo",
+      label: "Showroom logo",
+      href: "/admin/settings",
+    });
+  }
+
+  return (data ?? []).map((row) => {
+    const id = String(row.id);
+    return {
+      id,
+      cloudinaryPublicId: String(row.cloudinary_public_id),
+      secureUrl: String(row.secure_url),
+      resourceType: row.resource_type as MediaResourceType,
+      fileFormat: String(row.file_format),
+      width: Number(row.width),
+      height: Number(row.height),
+      fileSizeBytes: Number(row.file_size_bytes),
+      altTextEn: row.alt_text_en ? String(row.alt_text_en) : null,
+      altTextTe: row.alt_text_te ? String(row.alt_text_te) : null,
+      sourceReference: row.source_reference ? String(row.source_reference) : null,
+      usagePermission: String(row.usage_permission),
+      isAiGenerated: Boolean(row.is_ai_generated),
+      usages: usageMap.get(id) ?? [],
+      createdAt: String(row.created_at),
+    };
+  });
 }
 
 export async function repoListMaterials(): Promise<AdminMaterialItem[]> {

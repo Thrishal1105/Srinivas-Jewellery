@@ -1,32 +1,41 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Trash2, UploadCloud } from "lucide-react";
+import { Film, Plus, RotateCcw, Search, UploadCloud } from "lucide-react";
 import type { AdminMediaItem } from "@/server/repositories/admin-repository";
 import {
   createMediaAssetAction,
   safeDeleteMediaAssetAction,
   updateMediaAssetAction,
 } from "@/server/actions/catalogue-actions";
+import { AdminMediaDrawer } from "@/components/admin/AdminMediaDrawer";
 import {
-  AdminAlertBanner,
+  AdminEmptyState,
   AdminStatusBadge,
 } from "@/components/admin/AdminSharedUi";
-import { MediaPreviewThumb } from "@/components/admin/MediaPickerModal";
+import { AdminToastBanner } from "@/components/admin/AdminToastBanner";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface UploadQueueItem {
+  id: string;
+  file: File;
+  status: "uploading" | "done" | "error";
+  progress: number;
+  error?: string;
+}
 
 export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<"all" | "image" | "video" | "ai">("all");
-  const [editing, setEditing] = useState<AdminMediaItem | null>(null);
-  const [altEn, setAltEn] = useState("");
-  const [altTe, setAltTe] = useState("");
-  const [sourceRef, setSourceRef] = useState("");
-  const [usagePermission, setUsagePermission] = useState("owner_verified");
-  const [isAiGenerated, setIsAiGenerated] = useState(false);
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"all" | "image" | "video" | "ai">("all");
+  const [usageFilter, setUsageFilter] = useState<"all" | "used" | "unused">("all");
+  const [selected, setSelected] = useState<AdminMediaItem | null>(null);
+  const [queue, setQueue] = useState<UploadQueueItem[]>([]);
 
-  // Manual URL registration (fallback before Phase 5 signed Cloudinary uploader)
+  // Manual URL registration tucked inside Advanced
   const [regPublicId, setRegPublicId] = useState("");
   const [regUrl, setRegUrl] = useState("");
   const [regType, setRegType] = useState<"image" | "video">("image");
@@ -34,23 +43,23 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
   const [regAltEn, setRegAltEn] = useState("");
 
   const [busy, setBusy] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
 
-  const handleSignedUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
+  const uploadOneFile = async (entry: UploadQueueItem) => {
+    const file = entry.file;
     const ext = (file.name.split(".").pop() ?? "").toLowerCase();
     const isVideo = ["mp4", "webm", "mov"].includes(ext) || file.type.startsWith("video/");
     const resourceType: "image" | "video" = isVideo ? "video" : "image";
 
-    setUploading(true);
-    setFeedback(null);
+    setQueue((prev) =>
+      prev.map((q) =>
+        q.id === entry.id ? { ...q, status: "uploading", progress: 20, error: undefined } : q,
+      ),
+    );
+
     try {
       const signRes = await fetch("/api/admin/media/sign", {
         method: "POST",
@@ -72,13 +81,12 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
         error?: { message?: string };
       };
       if (!signRes.ok || !signData.signature || !signData.uploadUrl) {
-        setFeedback({
-          type: "error",
-          message:
-            signData.error?.message ?? "Unable to initialize signed Cloudinary upload.",
-        });
-        return;
+        throw new Error(signData.error?.message ?? "Could not start upload.");
       }
+
+      setQueue((prev) =>
+        prev.map((q) => (q.id === entry.id ? { ...q, progress: 55 } : q)),
+      );
 
       const form = new FormData();
       form.append("file", file);
@@ -86,9 +94,7 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
       form.append("timestamp", String(signData.timestamp!));
       form.append("signature", signData.signature);
       form.append("folder", signData.folder!);
-      if (signData.allowedFormats) {
-        form.append("allowed_formats", signData.allowedFormats);
-      }
+      if (signData.allowedFormats) form.append("allowed_formats", signData.allowedFormats);
 
       const uploadRes = await fetch(signData.uploadUrl, { method: "POST", body: form });
       const uploaded = (await uploadRes.json()) as {
@@ -101,12 +107,12 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
         error?: { message?: string };
       };
       if (!uploadRes.ok || !uploaded.public_id || !uploaded.secure_url) {
-        setFeedback({
-          type: "error",
-          message: uploaded.error?.message ?? "Cloudinary rejected the uploaded file.",
-        });
-        return;
+        throw new Error(uploaded.error?.message ?? "Upload was rejected.");
       }
+
+      setQueue((prev) =>
+        prev.map((q) => (q.id === entry.id ? { ...q, progress: 85 } : q)),
+      );
 
       const regRes = await createMediaAssetAction({
         cloudinaryPublicId: uploaded.public_id,
@@ -121,293 +127,368 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
           | "mp4"
           | "webm"
           | "mov",
-        width: uploaded.width ?? 1000,
-        height: uploaded.height ?? 1000,
+        width: uploaded.width && uploaded.width > 0 ? uploaded.width : 1000,
+        height: uploaded.height && uploaded.height > 0 ? uploaded.height : 1000,
         fileSizeBytes: uploaded.bytes ?? file.size,
-        altTextEn: file.name.replace(/\.[^.]+$/, ""),
+        altTextEn: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim(),
+        altTextTe: null,
+        sourceReference: "admin_signed_upload",
         usagePermission: "owner_verified",
         isAiGenerated: false,
       });
 
       if (!regRes.ok) {
-        setFeedback({ type: "error", message: regRes.error });
-        return;
+        throw new Error("Could not save file details to your library.");
       }
 
+      setQueue((prev) =>
+        prev.map((q) => (q.id === entry.id ? { ...q, status: "done", progress: 100 } : q)),
+      );
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Upload failed. Please try again.";
+      setQueue((prev) =>
+        prev.map((q) => (q.id === entry.id ? { ...q, status: "error", error: msg } : q)),
+      );
+      return false;
+    }
+  };
+
+  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    const batch: UploadQueueItem[] = files.map((file, idx) => ({
+      id: `${Date.now()}-${idx}-${file.name}`,
+      file,
+      status: "uploading",
+      progress: 10,
+    }));
+    setQueue((prev) => [...batch, ...prev]);
+    setFeedback(null);
+
+    let successCount = 0;
+    for (const item of batch) {
+      const ok = await uploadOneFile(item);
+      if (ok) successCount += 1;
+    }
+
+    if (successCount > 0) {
       setFeedback({
         type: "success",
-        message: `Uploaded & registered "${uploaded.public_id}" cleanly.`,
+        message: `Uploaded ${successCount} file${successCount === 1 ? "" : "s"} to your library.`,
       });
       router.refresh();
-    } catch {
-      setFeedback({ type: "error", message: "Upload failed due to network error." });
-    } finally {
-      setUploading(false);
     }
   };
 
-  const visible = useMemo(() => {
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return media.filter((item) => {
-      if (filter === "image") return item.resourceType === "image";
-      if (filter === "video") return item.resourceType === "video";
-      if (filter === "ai") return item.isAiGenerated;
-      return true;
+      if (typeFilter === "image" && item.resourceType !== "image") return false;
+      if (typeFilter === "video" && item.resourceType !== "video") return false;
+      if (typeFilter === "ai" && !item.isAiGenerated) return false;
+      const usedCount = item.usages?.length ?? 0;
+      if (usageFilter === "used" && usedCount === 0) return false;
+      if (usageFilter === "unused" && usedCount > 0) return false;
+      if (!q) return true;
+      const usageText = (item.usages ?? []).map((u) => u.label).join(" ").toLowerCase();
+      return (
+        (item.altTextEn ?? "").toLowerCase().includes(q) ||
+        (item.altTextTe ?? "").toLowerCase().includes(q) ||
+        item.cloudinaryPublicId.toLowerCase().includes(q) ||
+        usageText.includes(q)
+      );
     });
-  }, [media, filter]);
+  }, [media, search, typeFilter, usageFilter]);
 
-  const openEdit = (item: AdminMediaItem) => {
-    setEditing(item);
-    setAltEn(item.altTextEn ?? "");
-    setAltTe(item.altTextTe ?? "");
-    setSourceRef(item.sourceReference ?? "");
-    setUsagePermission(item.usagePermission);
-    setIsAiGenerated(item.isAiGenerated);
-    setFeedback(null);
-  };
-
-  const handleUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editing) return;
+  const handleSaveDetails = async (payload: {
+    id: string;
+    altTextEn: string | null;
+    altTextTe: string | null;
+    sourceReference: string | null;
+    usagePermission: string;
+    isAiGenerated: boolean;
+  }) => {
+    if (busy) return;
     setBusy(true);
     setFeedback(null);
-    const res = await updateMediaAssetAction({
-      id: editing.id,
-      altTextEn: altEn || null,
-      altTextTe: altTe || null,
-      sourceReference: sourceRef || null,
-      usagePermission,
-      isAiGenerated,
-    });
+    const res = await updateMediaAssetAction(payload);
     setBusy(false);
     if (!res.ok) {
-      setFeedback({ type: "error", message: res.error });
+      setFeedback({ type: "error", message: "Changes could not be saved. Please try again." });
       return;
     }
-    setEditing(null);
-    setFeedback({ type: "success", message: "Media metadata & permission updated." });
+    setFeedback({ type: "success", message: "File details saved." });
+    setSelected(null);
     router.refresh();
   };
 
-  const handleRegisterManual = async (e: React.FormEvent) => {
+  const handleDelete = async (id: string) => {
+    if (busy) return;
+    setBusy(true);
+    setFeedback(null);
+    const res = await safeDeleteMediaAssetAction(id);
+    setBusy(false);
+    if (!res.ok) {
+      setFeedback({ type: "error", message: "Could not delete this file right now." });
+      return;
+    }
+    if (!res.data.deleted) {
+      setFeedback({
+        type: "error",
+        message: "This file is still in use. Replace or remove it from those items first.",
+      });
+      return;
+    }
+    setSelected(null);
+    setFeedback({ type: "success", message: "Unused file removed from your library." });
+    router.refresh();
+  };
+
+  const handleManualRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setFeedback(null);
     const res = await createMediaAssetAction({
-      cloudinaryPublicId: regPublicId,
-      secureUrl: regUrl,
+      cloudinaryPublicId: regPublicId.trim(),
+      secureUrl: regUrl.trim(),
       resourceType: regType,
       fileFormat: regFormat,
       width: 1000,
       height: 1000,
-      fileSizeBytes: 120000,
-      altTextEn: regAltEn || null,
+      fileSizeBytes: regType === "video" ? 2_000_000 : 120_000,
+      altTextEn: regAltEn.trim() || null,
+      altTextTe: null,
+      sourceReference: "admin_manual_cloudinary_link",
       usagePermission: "owner_verified",
       isAiGenerated: false,
     });
     setBusy(false);
     if (!res.ok) {
-      setFeedback({ type: "error", message: res.error });
+      setFeedback({ type: "error", message: "Could not add that link. Please check the URL." });
       return;
     }
     setRegPublicId("");
     setRegUrl("");
     setRegAltEn("");
-    setFeedback({ type: "success", message: `Media asset "${res.data.cloudinary_public_id}" registered.` });
+    setFeedback({ type: "success", message: "Added media link to your library." });
     router.refresh();
   };
 
-  const handleSafeDelete = async (item: AdminMediaItem) => {
-    setBusy(true);
-    setFeedback(null);
-    const res = await safeDeleteMediaAssetAction(item.id);
-    setBusy(false);
-    if (!res.ok) {
-      setFeedback({ type: "error", message: res.error });
-      return;
-    }
-    setFeedback({
-      type: "success",
-      message: `Removed unused media record "${item.cloudinaryPublicId}".`,
-    });
-    router.refresh();
-  };
+  const isUploadingAny = queue.some((q) => q.status === "uploading");
 
   return (
-    <div className="space-y-6">
-      <AdminAlertBanner
-        type="info"
-        title="Cloudinary Signed Media Pipeline Active"
-        message="Direct uploads request short-lived server signatures (/api/admin/media/sign) and deliver optimized WebP/AVIF & MP4 assets via res.cloudinary.com. Safe Delete checks all 7 referencing tables before removing DB & remote Cloudinary assets."
+    <div className="space-y-4">
+      {feedback && (
+        <AdminToastBanner
+          type={feedback.type}
+          message={feedback.message}
+          onDismiss={() => setFeedback(null)}
+        />
+      )}
+
+      {/* Hidden Multi-File Picker */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+        className="hidden"
+        onChange={handleFilesSelected}
       />
 
-      {feedback && <AdminAlertBanner type={feedback.type} message={feedback.message} />}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {(["all", "image", "video", "ai"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setFilter(tab)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize ${
-                filter === tab
-                  ? "bg-stone-900 text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-100"
-              }`}
-            >
-              {tab === "ai" ? "AI Showcase Only" : `${tab} (${tab === "all" ? media.length : media.filter((m) => m.resourceType === tab).length})`}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
-            onChange={handleSignedUpload}
-            className="hidden"
+      {/* Primary Action + Search + Filter Bar (Chithrika Style) */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E8E1D5] bg-white p-3.5 sm:flex-row sm:items-center sm:p-4">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8A6520]/70"
+            aria-hidden="true"
           />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title or where it's used"
+            aria-label="Search media library"
+            className="h-10 w-full rounded-xl border border-[#E8E1D5] bg-[#FAF7F0]/60 pr-3 pl-10 text-sm text-[#141210] placeholder:text-[#7A7065] focus:border-[#C5A059] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as "all" | "image" | "video" | "ai")}
+            aria-label="Filter by media type"
+            className="h-10 rounded-xl border border-[#E8E1D5] bg-white px-3 text-xs font-medium text-[#141210]"
+          >
+            <option value="all">All files</option>
+            <option value="image">Photos only</option>
+            <option value="video">Videos only</option>
+            <option value="ai">AI visuals</option>
+          </select>
+
+          <select
+            value={usageFilter}
+            onChange={(e) => setUsageFilter(e.target.value as "all" | "used" | "unused")}
+            aria-label="Filter by usage"
+            className="h-10 rounded-xl border border-[#E8E1D5] bg-white px-3 text-xs font-medium text-[#141210]"
+          >
+            <option value="all">All usage</option>
+            <option value="used">Used on website</option>
+            <option value="unused">Unused</option>
+          </select>
+
           <Button
             type="button"
-            size="sm"
-            disabled={uploading}
+            disabled={isUploadingAny}
             onClick={() => fileInputRef.current?.click()}
-            className="bg-stone-900 text-white hover:bg-stone-800"
+            className="h-10 rounded-xl bg-[#141210] px-4 text-xs font-semibold text-[#FAF7F0] hover:bg-[#2A241E]"
           >
-            <UploadCloud className="h-4 w-4" />
-            <span>{uploading ? "Uploading..." : "Upload Image / Video"}</span>
+            <Plus className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
+            <span>{isUploadingAny ? "Uploading..." : "Add photos"}</span>
           </Button>
         </div>
       </div>
 
-      {/* Edit Modal / Inline Drawer */}
-      {editing && (
-        <form
-          onSubmit={handleUpdate}
-          className="space-y-3 rounded-xl border border-stone-300 bg-white p-5 shadow-sm"
-        >
+      {/* Multi-file Upload Progress Queue with Individual Retry */}
+      {queue.length > 0 && (
+        <div className="space-y-2 rounded-2xl border border-[#E8E1D5] bg-white p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-stone-900">
-              Edit Asset Metadata: {editing.cloudinaryPublicId}
-            </h2>
-            <Button type="button" size="sm" variant="outlineDark" onClick={() => setEditing(null)}>
-              Close
-            </Button>
+            <p className="text-xs font-semibold text-[#141210]">Uploads</p>
+            {!isUploadingAny && (
+              <button
+                type="button"
+                onClick={() => setQueue([])}
+                className="text-[11px] font-medium text-[#5C534A] underline"
+              >
+                Clear list
+              </button>
+            )}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              value={altEn}
-              onChange={(e) => setAltEn(e.target.value)}
-              placeholder="Alt text (English)"
-              className="h-9 rounded-md border border-stone-300 px-3 text-xs"
-            />
-            <input
-              value={altTe}
-              onChange={(e) => setAltTe(e.target.value)}
-              placeholder="Alt text (Telugu)"
-              className="h-9 rounded-md border border-stone-300 px-3 text-xs"
-            />
-            <input
-              value={sourceRef}
-              onChange={(e) => setSourceRef(e.target.value)}
-              placeholder="Source Reference (internal)"
-              className="h-9 rounded-md border border-stone-300 px-3 text-xs"
-            />
-            <input
-              value={usagePermission}
-              onChange={(e) => setUsagePermission(e.target.value)}
-              placeholder="Usage Permission (e.g. owner_verified)"
-              className="h-9 rounded-md border border-stone-300 px-3 text-xs"
-            />
+          <div className="space-y-2">
+            {queue.map((q) => (
+              <div
+                key={q.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F0E9DC] bg-[#FAF7F0]/60 px-3 py-2 text-xs"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-[#141210]">{q.file.name}</p>
+                  {q.status === "uploading" && (
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#E8E1D5]">
+                      <div
+                        className="h-full rounded-full bg-[#C5A059] transition-all"
+                        style={{ width: `${q.progress}%` }}
+                      />
+                    </div>
+                  )}
+                  {q.status === "error" && (
+                    <p className="mt-0.5 text-[11px] text-rose-700">{q.error}</p>
+                  )}
+                </div>
+                {q.status === "done" && <AdminStatusBadge tone="verified">Saved</AdminStatusBadge>}
+                {q.status === "error" && (
+                  <button
+                    type="button"
+                    onClick={() => uploadOneFile(q)}
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E8E1D5] bg-white px-2.5 text-[11px] font-medium text-[#141210] hover:bg-[#F3ECE0]"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <span>Retry</span>
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-stone-800">
-            <input
-              type="checkbox"
-              checked={isAiGenerated}
-              onChange={(e) => setIsAiGenerated(e.target.checked)}
-            />
-            <span>Mark as AI-generated (blocks attaching to real stock products)</span>
-          </label>
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={busy}
-              className="bg-stone-900 text-white hover:bg-stone-800"
-            >
-              Save Metadata
-            </Button>
-          </div>
-        </form>
+        </div>
       )}
 
-      {/* Asset Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {visible.map((item) => (
-          <div
-            key={item.id}
-            className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xs"
-          >
-            <MediaPreviewThumb
-              url={item.secureUrl}
-              alt={item.altTextEn || item.cloudinaryPublicId}
-              resourceType={item.resourceType}
-              className="aspect-square w-full rounded-none border-0"
-            />
-            <div className="flex flex-1 flex-col justify-between p-3 text-xs">
-              <div>
-                <p className="truncate font-semibold text-stone-900" title={item.cloudinaryPublicId}>
-                  {item.cloudinaryPublicId}
-                </p>
-                <p className="mt-0.5 truncate text-[11px] text-stone-500">
-                  {item.altTextEn || "No EN alt text"}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  <AdminStatusBadge tone="neutral">{item.fileFormat.toUpperCase()}</AdminStatusBadge>
-                  <AdminStatusBadge tone="verified">{item.usagePermission}</AdminStatusBadge>
-                  {item.isAiGenerated && <AdminStatusBadge tone="pending">AI</AdminStatusBadge>}
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-100 pt-2.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outlineDark"
-                  className="h-7 px-2.5 text-[11px]"
-                  onClick={() => openEdit(item)}
-                >
-                  Edit
-                </Button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handleSafeDelete(item)}
-                  className="inline-flex h-7 items-center gap-1 rounded border border-stone-200 px-2 text-[11px] text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                >
-                  <Trash2 className="h-3 w-3" />
-                  <span>Safe Delete</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* File Count */}
+      <p className="px-1 text-xs text-[#5C534A]">
+        {filtered.length} {filtered.length === 1 ? "file" : "files"}
+      </p>
 
-      {/* Register Existing Cloudinary HTTPS Asset */}
-      <form
-        onSubmit={handleRegisterManual}
-        className="space-y-3 rounded-xl border border-stone-200 bg-white p-5 shadow-xs"
-      >
-        <h2 className="text-sm font-semibold text-stone-900">
-          Register Pre-Uploaded Cloudinary HTTPS Asset Metadata
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Media Grid (Chithrika Spacious 3-4 Col Cards) */}
+      {filtered.length === 0 ? (
+        <AdminEmptyState
+          title="No photos or videos found"
+          description="Upload new jewellery photos or adjust your search and filters."
+          action={
+            <Button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="rounded-xl bg-[#141210] text-xs font-semibold text-[#FAF7F0]"
+            >
+              <UploadCloud className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
+              <span>Add photos</span>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((item) => {
+            const title =
+              item.altTextEn || item.cloudinaryPublicId.split("/").pop() || "Media file";
+            const usageCount = item.usages?.length ?? 0;
+            const subtitle =
+              usageCount > 0
+                ? item.usages![0]!.label + (usageCount > 1 ? ` +${usageCount - 1}` : "")
+                : "Not used yet";
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelected(item)}
+                className="group overflow-hidden rounded-2xl border border-[#E8E1D5] bg-white text-left transition-colors hover:border-[#C5A059]"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3ECE0]">
+                  {item.resourceType === "video" ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-1.5 text-[#5C534A]">
+                      <Film className="h-7 w-7 text-[#8A6520]" aria-hidden="true" />
+                      <span className="text-[11px] font-medium uppercase">{item.fileFormat}</span>
+                    </div>
+                  ) : (
+                    <Image
+                      src={item.secureUrl}
+                      alt={title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  )}
+                </div>
+                <div className="p-3">
+                  <p className="truncate text-sm font-medium text-[#141210]">{title}</p>
+                  <p
+                    className={cn(
+                      "mt-0.5 truncate text-xs",
+                      usageCount > 0 ? "text-[#5C534A]" : "text-[#8A6520]",
+                    )}
+                  >
+                    {subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Advanced: Manual Cloudinary Link Registration (Collapsed) */}
+      <details className="rounded-2xl border border-[#E8E1D5] bg-white p-4">
+        <summary className="cursor-pointer text-xs font-semibold text-[#5C534A]">
+          Advanced: add an existing Cloudinary link manually
+        </summary>
+        <form onSubmit={handleManualRegister} className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           <input
             required
             value={regPublicId}
             onChange={(e) => setRegPublicId(e.target.value)}
-            placeholder="cloudinary_public_id"
-            className="h-9 rounded-md border border-stone-300 px-2.5 text-xs"
+            placeholder="Public ID"
+            className="h-9 rounded-lg border border-[#E8E1D5] px-2.5 text-xs"
           />
           <input
             required
@@ -415,34 +496,53 @@ export function AdminMediaManager({ media }: { media: AdminMediaItem[] }) {
             value={regUrl}
             onChange={(e) => setRegUrl(e.target.value)}
             placeholder="https://res.cloudinary.com/..."
-            className="h-9 rounded-md border border-stone-300 px-2.5 text-xs lg:col-span-2"
+            className="h-9 rounded-lg border border-[#E8E1D5] px-2.5 text-xs"
           />
           <select
             value={regType}
-            onChange={(e) => {
-              const t = e.target.value as "image" | "video";
-              setRegType(t);
-              setRegFormat(t === "video" ? "mp4" : "webp");
-            }}
-            className="h-9 rounded-md border border-stone-300 bg-white px-2.5 text-xs"
+            onChange={(e) => setRegType(e.target.value as "image" | "video")}
+            className="h-9 rounded-lg border border-[#E8E1D5] bg-white px-2 text-xs"
           >
-            <option value="image">Image</option>
+            <option value="image">Photo</option>
             <option value="video">Video</option>
+          </select>
+          <select
+            value={regFormat}
+            onChange={(e) => setRegFormat(e.target.value as "webp" | "jpg" | "png" | "mp4")}
+            className="h-9 rounded-lg border border-[#E8E1D5] bg-white px-2 text-xs"
+          >
+            <option value="webp">webp</option>
+            <option value="jpg">jpg</option>
+            <option value="png">png</option>
+            <option value="mp4">mp4</option>
           </select>
           <input
             value={regAltEn}
             onChange={(e) => setRegAltEn(e.target.value)}
-            placeholder="Alt text (EN)"
-            className="h-9 rounded-md border border-stone-300 px-2.5 text-xs"
+            placeholder="Short title (optional)"
+            className="h-9 rounded-lg border border-[#E8E1D5] px-2.5 text-xs"
           />
-        </div>
-        <div className="flex justify-end">
-          <Button type="submit" size="sm" variant="outlineDark" disabled={busy}>
-            Register Asset
-          </Button>
-        </div>
-      </form>
+          <div className="sm:col-span-2 lg:col-span-5">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={busy}
+              className="rounded-lg bg-[#141210] text-xs text-[#FAF7F0]"
+            >
+              Add link
+            </Button>
+          </div>
+        </form>
+      </details>
+
+      <AdminMediaDrawer
+        key={selected?.id ?? "closed"}
+        item={selected}
+        busy={busy}
+        onClose={() => setSelected(null)}
+        onSave={handleSaveDetails}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }
-

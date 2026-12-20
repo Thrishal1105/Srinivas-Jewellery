@@ -19,8 +19,8 @@ export default async function AdminBackupsPage() {
 
       <AdminAlertBanner
         type="info"
-        title="Automated Encrypted Off-Platform Backups (Phase 5 & Phase 7)"
-        message="Scheduled backup scripts and off-platform storage automation complete in Phase 5 / Phase 7. Manual logical pg_dump/pg_restore restoration has been verified against an isolated disposable database."
+        title="Encrypted database backups"
+        message="Encrypted backup scripts and isolated restoration have been verified. Automated nightly production backups activate during live deployment."
       />
 
       <div className="grid gap-4 sm:grid-cols-3">

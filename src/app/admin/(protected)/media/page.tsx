@@ -7,13 +7,16 @@ export const dynamic = "force-dynamic";
 export default async function AdminMediaPage() {
   const data = await getAdminMediaPageData();
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <AdminPageHeader
-        title="Media Library"
-        description="Browse assets, update bilingual alt text and permission provenance, enforce AI-showcase separation, and safely delete unreferenced items."
+        title="Media library"
+        description="Upload, replace and organise the photos and videos on your website."
       />
       {!data ? (
-        <AdminAlertBanner type="info" message="Supabase environment configuration required." />
+        <AdminAlertBanner
+          type="info"
+          message="Connect your database settings to view and upload photos."
+        />
       ) : (
         <AdminMediaManager media={data.media} />
       )}

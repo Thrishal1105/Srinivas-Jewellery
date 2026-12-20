@@ -29,8 +29,8 @@ export default async function AdminEditProductPage({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={`Edit: ${data.product.translations.en.title || data.product.sku}`}
-        description={`SKU ${data.product.sku} • Slug /${data.product.slug}`}
+        title={data.product.translations.en.title || data.product.sku}
+        description={`Update photos, details, Telugu text and availability (${data.product.sku}).`}
       />
       <AdminProductForm
         initialProduct={data.product}

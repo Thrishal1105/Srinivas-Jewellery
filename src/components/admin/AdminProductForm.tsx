@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -29,6 +29,7 @@ import {
   AdminAlertBanner,
   AdminStatusBadge,
 } from "@/components/admin/AdminSharedUi";
+import { AdminToastBanner } from "@/components/admin/AdminToastBanner";
 import {
   MediaPickerModal,
   MediaPreviewThumb,
@@ -100,7 +101,7 @@ export function AdminProductForm({
     control,
     setValue,
     getValues,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = useForm<ProductFormState>({
     defaultValues: {
       sku: initialProduct?.sku ?? "",
@@ -156,9 +157,23 @@ export function AdminProductForm({
   const [videoPickerOpen, setVideoPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [translating, setTranslating] = useState(false);
+  const [localDirty, setLocalDirty] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(Boolean(initialProduct));
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
+
+  const hasUnsavedChanges = isDirty || localDirty;
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === watchedCategoryId),
@@ -332,18 +347,35 @@ export function AdminProductForm({
   };
 
   const handleSave = async (targetStatus: "draft" | "published") => {
+    if (saving || isSubmitting) return;
     setFeedback(null);
+    const currentVals = getValues();
+    if (!isEditing && !currentVals.slug.trim() && currentVals.titleEn.trim()) {
+      setValue("slug", slugifyText(currentVals.titleEn), { shouldDirty: true });
+    }
     const payload = buildPayload(targetStatus);
     const check = adminCreateProductSchema.safeParse(payload);
     if (!check.success) {
+      const firstIssue = check.error.issues[0];
+      const pathStr = String(firstIssue?.path?.join(".") ?? "");
+      if (
+        pathStr.includes("sku") ||
+        pathStr.includes("slug") ||
+        pathStr.includes("seo")
+      ) {
+        setAdvancedOpen(true);
+      }
       setFeedback({
         type: "error",
-        message: check.error.issues[0]?.message ?? "Please complete required product fields and attach 1–5 images.",
+        message:
+          firstIssue?.message ??
+          "Please complete required jewellery details and attach 1–5 photos.",
       });
       return;
     }
 
     setSaving(true);
+    setLocalDirty(false);
     try {
       const endpoint = isEditing
         ? `/api/admin/products/${initialProduct!.id}`
@@ -470,24 +502,30 @@ export function AdminProductForm({
 
   return (
     <div className="space-y-6">
-      {feedback && <AdminAlertBanner type={feedback.type} message={feedback.message} />}
+      {feedback && (
+        <AdminToastBanner
+          type={feedback.type}
+          message={feedback.message}
+          onDismiss={() => setFeedback(null)}
+        />
+      )}
 
       {selectedMaterial?.slug === "gold" ? (
         <AdminAlertBanner
           type="info"
-          title="BIS Hallmark & 22K (916) Gold Notice"
-          message="Per verified owner policy, apply BIS Hallmark / 916 wording only to verified hallmarked Gold items."
+          title="BIS Hallmark & 22K (916) Gold"
+          message="Apply BIS Hallmark / 916 wording only to verified hallmarked Gold jewellery."
         />
       ) : (
         <AdminAlertBanner
           type="info"
-          title="Material Accuracy Reminder"
-          message="Do not attach BIS Hallmark or 916 Gold claims to Silver, Platinum, Diamond, or Artificial items."
+          title="Material accuracy reminder"
+          message="Do not add BIS Hallmark or 916 Gold claims to Silver, Platinum, Diamond, or Artificial items."
         />
       )}
 
       {/* Top Status & Quick Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-5 py-3.5">
+      <div className="sticky top-[61px] z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8E1D5] bg-white/95 px-5 py-3.5 backdrop-blur-sm">
         <div className="flex flex-wrap items-center gap-2">
           {isEditing ? (
             <>
@@ -495,13 +533,16 @@ export function AdminProductForm({
                 <AdminStatusBadge tone="archived">Archived</AdminStatusBadge>
               ) : (
                 <AdminStatusBadge tone={initialProduct!.status}>
-                  {initialProduct!.status === "published" ? "Published" : "Draft"}
+                  {initialProduct!.status === "published" ? "Live" : "Draft"}
                 </AdminStatusBadge>
               )}
-              <span className="text-xs text-stone-500">SKU: {initialProduct!.sku}</span>
+              <span className="text-xs text-[#6B6157]">Code: {initialProduct!.sku}</span>
             </>
           ) : (
-            <AdminStatusBadge tone="draft">New Draft</AdminStatusBadge>
+            <AdminStatusBadge tone="draft">New item</AdminStatusBadge>
+          )}
+          {hasUnsavedChanges && (
+            <AdminStatusBadge tone="pending">Unsaved changes</AdminStatusBadge>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -510,10 +551,10 @@ export function AdminProductForm({
               href={`/en/preview/${watchedSlug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-900 hover:bg-stone-100"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E8E1D5] bg-white px-3 text-xs font-medium text-[#141210] hover:border-[#C5A059]"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>Preview Draft</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Preview</span>
             </Link>
           )}
           <Button
@@ -522,17 +563,18 @@ export function AdminProductForm({
             size="sm"
             disabled={saving || isSubmitting}
             onClick={() => handleSave("draft")}
+            className="rounded-xl border-[#E8E1D5] bg-white text-[#141210] hover:bg-[#FAF7F0]"
           >
-            Save Draft
+            Save draft
           </Button>
           <Button
             type="button"
             size="sm"
             disabled={saving || isSubmitting}
             onClick={() => handleSave("published")}
-            className="bg-stone-900 text-white hover:bg-stone-800"
+            className="rounded-xl bg-[#141210] text-[#FAF7F0] hover:bg-[#2A241E]"
           >
-            {saving ? "Saving..." : "Save & Publish"}
+            {saving ? "Saving..." : isEditing ? "Save changes" : "Publish"}
           </Button>
           {isEditing && (
             <Button
@@ -541,8 +583,9 @@ export function AdminProductForm({
               size="sm"
               disabled={saving}
               onClick={handleArchiveToggle}
+              className="rounded-xl border-[#E8E1D5] text-[#722F37] hover:bg-rose-50"
             >
-              {initialProduct!.isArchived ? "Restore Product" : "Archive"}
+              {initialProduct!.isArchived ? "Restore" : "Archive"}
             </Button>
           )}
         </div>
@@ -924,39 +967,52 @@ export function AdminProductForm({
 
         {/* Right Column: Classification, Specs & Collections */}
         <div className="space-y-6">
-          <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-semibold text-stone-900">Identity & Classification</h2>
-            <div>
-              <label htmlFor="prod-sku" className="block text-xs font-medium text-stone-700">
-                SKU *
-              </label>
-              <input
-                id="prod-sku"
-                {...register("sku")}
-                placeholder="e.g. SJW-GLD-101"
-                className="mt-1 h-9 w-full rounded-md border border-stone-300 px-3 text-xs"
-              />
-            </div>
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="prod-slug" className="block text-xs font-medium text-stone-700">
-                  URL Slug *
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setValue("slug", slugifyText(watchedTitleEn))}
-                  className="text-[11px] font-medium text-stone-700 underline hover:text-stone-950"
-                >
-                  Generate from title
-                </button>
+          <section className="space-y-4 rounded-2xl border border-[#E8E1D5] bg-white p-5">
+            <h2 className="font-display text-base font-semibold text-[#141210]">
+              Jewellery details &amp; availability
+            </h2>
+            <details
+              open={advancedOpen}
+              onToggle={(e) => setAdvancedOpen((e.target as HTMLDetailsElement).open)}
+              className="rounded-xl border border-[#E8E1D5] bg-[#FAF7F0]/60 p-3.5"
+            >
+              <summary className="cursor-pointer text-xs font-semibold text-[#141210]">
+                Advanced product options (SKU &amp; website link)
+              </summary>
+              <div className="mt-3 space-y-3">
+                <div>
+                  <label htmlFor="prod-sku" className="block text-xs font-medium text-[#4A433D]">
+                    SKU (Item code) *
+                  </label>
+                  <input
+                    id="prod-sku"
+                    {...register("sku")}
+                    placeholder="e.g. SJW-GLD-101"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#E8E1D5] bg-white px-3 text-xs"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="prod-slug" className="block text-xs font-medium text-[#4A433D]">
+                      Website link *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setValue("slug", slugifyText(watchedTitleEn), { shouldDirty: true })}
+                      className="text-[11px] font-medium text-[#722F37] underline hover:text-[#141210]"
+                    >
+                      Generate from title
+                    </button>
+                  </div>
+                  <input
+                    id="prod-slug"
+                    {...register("slug")}
+                    placeholder="e.g. lakshmi-temple-gold-haram"
+                    className="mt-1 h-9 w-full rounded-lg border border-[#E8E1D5] bg-white px-3 text-xs"
+                  />
+                </div>
               </div>
-              <input
-                id="prod-slug"
-                {...register("slug")}
-                placeholder="e.g. lakshmi-temple-gold-haram"
-                className="mt-1 h-9 w-full rounded-md border border-stone-300 px-3 text-xs"
-              />
-            </div>
+            </details>
             <div>
               <label htmlFor="prod-material" className="block text-xs font-medium text-stone-700">
                 Material *
