@@ -585,10 +585,14 @@ export default function Storefront({
       </div>
     </section>
   );
+  const city = L("Wanaparthy", "వనపర్తి");
+  const docTitle = metaTitle.includes(city)
+    ? `${metaTitle} | ${name}`
+    : `${metaTitle} | ${name} · ${city}`;
   return (
     <>
       <Head>
-        <title>{metaTitle + " | " + name + " · " + L("Wanaparthy", "వనపర్తి")}</title>
+        <title>{docTitle}</title>
         <meta name="description" content={metaDesc} />
         <link rel="canonical" href={url(lang)} />
         <meta property="og:type" content={p ? "product" : "website"} />
@@ -950,7 +954,11 @@ export default function Storefront({
             </div>
             <div className="between count">
               <span aria-live="polite">
-                {filters.length} {L("designs", "నమూనాలు")}
+                {filters.length}{" "}
+                {L(
+                  filters.length === 1 ? "design" : "designs",
+                  filters.length === 1 ? "నమూనా" : "నమూనాలు",
+                )}
               </span>
               <a className="lineLink" href={shop}>
                 {L("Clear filters", "ఫిల్టర్లు తీసేయండి")}
