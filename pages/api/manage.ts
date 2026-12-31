@@ -29,6 +29,7 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
   if (
     req.method !== "POST" ||
     req.headers.origin !== origin ||

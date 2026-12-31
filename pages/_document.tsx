@@ -10,7 +10,7 @@ export default class Doc extends Document<{ lang: string }> {
   static async getInitialProps(ctx: DocumentContext) {
     return {
       ...(await Document.getInitialProps(ctx)),
-      lang: ctx.req?.url?.startsWith("/te") ? "te" : "en",
+      lang: /^\/te(\/|\?|$)/.test(ctx.req?.url || "") ? "te" : "en",
     };
   }
   render() {

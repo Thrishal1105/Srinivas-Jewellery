@@ -14,6 +14,13 @@ import Storefront from "../components/Storefront";
 import Admin from "../Admin";
 import fs from "node:fs";
 const routes = ["", "catalogue", "about", "services", "contact"];
+const xmlEscape = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 type Props = {
   lang: string;
   path: string;
@@ -48,17 +55,23 @@ export const getServerSideProps: GetServerSideProps = async ({
       return { notFound: true };
     }
   }
-  if (lang === "robots.txt") {
-    res.setHeader("Content-Type", "text/plain");
+  const baseOrigin = origin.replace(/\/+$/, "");
+  if (lang === "robots.txt" && !path) {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end(
-      "User-agent: *\nDisallow: /" +
-        (live
-          ? "admin\nDisallow: /api/\nSitemap: " + origin + "/sitemap.xml"
-          : ""),
+      live
+        ? "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: " +
+            baseOrigin +
+            "/sitemap.xml\n"
+        : "User-agent: *\nDisallow: /",
     );
     return { props: {} };
   }
-  if ((admin && path) || !["en", "te", "admin", "sitemap.xml"].includes(lang))
+  if (
+    (admin && path) ||
+    (lang === "sitemap.xml" && path) ||
+    !["en", "te", "admin", "sitemap.xml"].includes(lang)
+  )
     return { notFound: true };
   let allowed = admin && (await owner(req.cookies.owner));
   let row =
@@ -66,19 +79,33 @@ export const getServerSideProps: GetServerSideProps = async ({
       ? { rev: 0, data: null }
       : await read(allowed ? req.cookies.owner : undefined);
   if (lang === "sitemap.xml") {
-    res.setHeader("Content-Type", "application/xml");
+    const publicPaths = [
+      ...routes,
+      ...row.data!.products.map((p) => "design/" + p.id),
+    ];
+    const pageUrl = (l: string, p: string) =>
+      xmlEscape(baseOrigin + "/" + l + (p ? "/" + p : ""));
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.end(
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      '<?xml version="1.0" encoding="UTF-8"?>' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
         ["en", "te"]
           .flatMap((l) =>
-            [...routes, ...row.data!.products.map((p) => "design/" + p.id)].map(
+            publicPaths.map(
               (p) =>
                 "<url><loc>" +
-                origin +
-                "/" +
-                l +
-                (p ? "/" + p : "") +
-                "</loc></url>",
+                pageUrl(l, p) +
+                "</loc>" +
+                '<xhtml:link rel="alternate" hreflang="en" href="' +
+                pageUrl("en", p) +
+                '"/>' +
+                '<xhtml:link rel="alternate" hreflang="te" href="' +
+                pageUrl("te", p) +
+                '"/>' +
+                '<xhtml:link rel="alternate" hreflang="x-default" href="' +
+                pageUrl("en", p) +
+                '"/>' +
+                "</url>",
             ),
           )
           .join("") +
@@ -103,7 +130,7 @@ export const getServerSideProps: GetServerSideProps = async ({
       lang,
       path,
       admin,
-      base: origin,
+      base: baseOrigin,
       index: live,
       fixture: local,
       media: local ? "" : deliveryBase(),

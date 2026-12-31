@@ -109,26 +109,161 @@ export default function Storefront({
   const nav = te
     ? ["ముఖపుట", "ఆభరణాలు", "మా గురించి", "సేవలు", "సంప్రదించండి"]
     : ["Home", "Catalogue", "About", "Services", "Contact"];
+  const refSet = (id: number) =>
+    ref(id, 480) + " 480w, " + ref(id, 1600) + " 1600w";
+  const pageTitleMap: Record<string, string> = {
+    "": L(
+      "Gold, Silver & Diamond Jewellery in Wanaparthy",
+      "వనపర్తిలో బంగారం, వెండి, వజ్ర ఆభరణాలు",
+    ),
+    catalogue: L(
+      "Jewellery Catalogue — Gold, Silver, Diamond & Platinum",
+      "ఆభరణాల జాబితా — బంగారం, వెండి, వజ్రం, ప్లాటినం",
+    ),
+    about: L(
+      "About Our Craft in Wanaparthy",
+      "మా గురించి — వనపర్తి నగల నైపుణ్యం",
+    ),
+    services: L(
+      "Custom Jewellery, Repairs & Polishing Services",
+      "ప్రత్యేక ఆభరణాలు, మరమ్మతులు, పాలిష్ సేవలు",
+    ),
+    contact: L(
+      "Contact & Visit Us in Wanaparthy",
+      "సంప్రదించండి — వనపర్తి చిరునామా",
+    ),
+  };
+  const pageDescMap: Record<string, string> = {
+    "": L(
+      "Explore traditional gold, silver, diamond and platinum jewellery designs, daily metal rates and custom work at Srinivas Jewellery & Works in Wanaparthy, Telangana.",
+      "వనపర్తి, తెలంగాణలోని శ్రీనివాస జ్యూవెల్లరి & వర్క్స్‌లో సంప్రదాయ బంగారం, వెండి, వజ్ర, ప్లాటినం ఆభరణాల నమూనాలు, రోజువారీ లోహాల ధరలు మరియు ప్రత్యేక తయారీ చూడండి.",
+    ),
+    catalogue: L(
+      "Browse jewellery designs by material, category and type including temple necklaces, jhumkas, bangles, rings, chains and silver anklets. Enquire for availability.",
+      "లోహం, విభాగం, రకం ప్రకారం ఆలయ హారాలు, బుట్టలు, గాజులు, ఉంగరాలు, గొలుసులు, వెండి పట్టీలు చూడండి. లభ్యత కోసం అడగండి.",
+    ),
+    about: L(
+      "Learn about Srinivas Jewellery & Works in Wanaparthy — traditional motifs, gold and silver craftsmanship, and personalised custom jewellery discussions.",
+      "వనపర్తిలోని శ్రీనివాస జ్యూవెల్లరి & వర్క్స్ గురించి తెలుసుకోండి — సంప్రదాయ నమూనాలు, బంగారం మరియు వెండి నైపుణ్యం, ప్రత్యేక డిజైన్లు.",
+    ),
+    services: L(
+      "Custom jewellery design, traditional motifs, repairs and maintenance, cleaning and polishing, stone setting and silver anklets at Srinivas Jewellery & Works.",
+      "శ్రీనివాస జ్యూవెల్లరి & వర్క్స్‌లో ప్రత్యేక ఆభరణాల తయారీ, సంప్రదాయ నమూనాలు, మరమ్మతులు, శుభ్రత-పాలిష్, రాళ్లు పొదగడం మరియు వెండి పట్టీల సేవలు.",
+    ),
+    contact: L(
+      "Find Srinivas Jewellery & Works in Shankar Ganj, Wanaparthy, Telangana. Call, get directions or send a WhatsApp enquiry.",
+      "శంకర్ గంజ్, వనపర్తి, తెలంగాణలోని శ్రీనివాస జ్యూవెల్లరి & వర్క్స్ చిరునామా, ఫోన్ నంబర్, దారి మరియు వాట్సాప్ వివరాలు.",
+    ),
+  };
   const title = p ? titleOf(p) : nav[paths.indexOf(path)],
+    metaTitle = p
+      ? `${titleOf(p)} — ${T(p.m)} ${T(kind(p))}`
+      : pageTitleMap[path] || title,
     url = (l: string) => base + "/" + l + (path ? "/" + path : ""),
-    desc = p
-      ? L(p.d, p.u)
-      : L(
-          "Explore jewellery designs, silver ornaments and custom work in Wanaparthy.",
-          "వనపర్తిలో బంగారం, వెండి ఆభరణాలు, ప్రత్యేక డిజైన్లు చూడండి.",
-        );
+    desc = p ? L(p.d, p.u) : pageDescMap[path] || pageDescMap[""],
+    metaDesc = p
+      ? `${L(p.d, p.u)} ${T(p.m)} ${T(kind(p))} · ${L("Enquire at Srinivas Jewellery & Works, Wanaparthy.", "శ్రీనివాస జ్యూవెల్లరి & వర్క్స్, వనపర్తిలో వివరాలు అడగండి.")}`
+      : pageDescMap[path] || pageDescMap[""];
   const src = (key: string, w = 1600) => photoURL(media, key, w);
-  const schema = p
-    ? {
-        "@type": "Product",
-        name: title,
-        description:
-          (p.status === "Reference" ? T("Reference") + " · " : "") + desc,
-        material: T(p.m),
-        image: p.photos.map((f) => new URL(src(f.key), base).href),
-        url: url(lang),
-      }
-    : { "@type": "WebSite", name, url: base + home, description: desc };
+  const ogImage = new URL(
+    p ? src(p.photos[0].key) : ref(14),
+    base,
+  ).href;
+  const crumbs = [
+    { name: nav[0], item: base + home },
+    ...(p
+      ? [
+          { name: nav[1], item: base + shop },
+          { name: titleOf(p), item: url(lang) },
+        ]
+      : path
+        ? [{ name: nav[paths.indexOf(path)], item: url(lang) }]
+        : []),
+  ];
+  const orgId = base + "/#organization";
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "Organization",
+      "@id": orgId,
+      name: brand[0],
+      url: base + "/en",
+      logo: new URL("/logo.webp", base).href,
+    },
+    {
+      "@type": "WebSite",
+      name,
+      url: base + home,
+      description: desc,
+      inLanguage: lang,
+      publisher: { "@id": orgId },
+    },
+  ];
+  if (path) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((crumb, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: crumb.name,
+        item: crumb.item,
+      })),
+    });
+  }
+  if (p) {
+    graph.push({
+      "@type": "Product",
+      name: titleOf(p),
+      description:
+        (p.status === "Reference" ? T("Reference") + " · " : "") + L(p.d, p.u),
+      material: T(p.m),
+      category: T(kind(p)),
+      brand: { "@type": "Brand", name: brand[0] },
+      image: p.photos.map((f) => new URL(src(f.key), base).href),
+      url: url(lang),
+      inLanguage: lang,
+      ...(p.grams
+        ? {
+            weight: {
+              "@type": "QuantitativeValue",
+              value: p.grams,
+              unitCode: "GRM",
+            },
+          }
+        : {}),
+    });
+  } else if (path === "catalogue") {
+    graph.push({
+      "@type": "CollectionPage",
+      name: title,
+      url: url(lang),
+      description: desc,
+      inLanguage: lang,
+    });
+  } else if (path === "about") {
+    graph.push({
+      "@type": "AboutPage",
+      name: title,
+      url: url(lang),
+      description: desc,
+      inLanguage: lang,
+    });
+  } else if (path === "contact") {
+    graph.push({
+      "@type": "ContactPage",
+      name: title,
+      url: url(lang),
+      description: desc,
+      inLanguage: lang,
+    });
+  } else if (path === "services") {
+    graph.push({
+      "@type": "WebPage",
+      name: title,
+      url: url(lang),
+      description: desc,
+      inLanguage: lang,
+    });
+  }
   const q = (k: string) => String(router.query[k] || "");
   const [menu, setMenu] = useState(""),
     [slide, setSlide] = useState(0),
@@ -266,6 +401,7 @@ export default function Storefront({
             <div className="frame">
               <img
                 loading="lazy"
+                decoding="async"
                 src={src(f.key)}
                 srcSet={
                   w > 480
@@ -301,6 +437,10 @@ export default function Storefront({
         "ఆలయ కళ, బంగారు సొగసు, వనపర్తి నైపుణ్యం.",
       ),
       "Gold",
+      L(
+        "Gold temple Lakshmi necklace on silk",
+        "పట్టు వస్త్రంపై బంగారు ఆలయ లక్ష్మీ హారం",
+      ),
     ],
     [
       12,
@@ -311,6 +451,10 @@ export default function Storefront({
         "మువ్వల పట్టీలు, వెండి నగలు చూడండి.",
       ),
       "Silver",
+      L(
+        "Ornate silver bell anklets on dark cloth",
+        "నల్ల వస్త్రంపై మువ్వల వెండి పట్టీలు",
+      ),
     ],
     [
       10,
@@ -321,6 +465,10 @@ export default function Storefront({
         "సొలిటైర్, పూల నమూనాలు చూడండి.",
       ),
       "Diamond",
+      L(
+        "Diamond solitaire ring and floral necklace",
+        "వజ్రాల సాలిటైర్ ఉంగరం మరియు పూల హారం",
+      ),
     ],
   ] as const;
   const slideData = slides[slide],
@@ -420,7 +568,10 @@ export default function Storefront({
     <section className="wrap story reveal">
       <img
         src={ref(4)}
+        srcSet={refSet(4)}
+        sizes="(max-width:680px) 92vw, 48vw"
         loading="lazy"
+        decoding="async"
         alt={L("Gold rope chain", "బంగారు గొలుసు")}
       />
       <div>
@@ -437,9 +588,24 @@ export default function Storefront({
   return (
     <>
       <Head>
-        <title>{title + " | " + name + " · " + L("Wanaparthy", "వనపర్తి")}</title>
-        <meta name="description" content={desc} />
+        <title>{metaTitle + " | " + name + " · " + L("Wanaparthy", "వనపర్తి")}</title>
+        <meta name="description" content={metaDesc} />
         <link rel="canonical" href={url(lang)} />
+        <meta property="og:type" content={p ? "product" : "website"} />
+        <meta property="og:title" content={metaTitle + " | " + name} />
+        <meta property="og:description" content={metaDesc} />
+        <meta property="og:url" content={url(lang)} />
+        <meta property="og:site_name" content={name} />
+        <meta property="og:locale" content={te ? "te_IN" : "en_IN"} />
+        <meta property="og:locale:alternate" content={te ? "en_IN" : "te_IN"} />
+        <meta property="og:image" content={ogImage} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={metaTitle + " | " + name} />
+        <meta name="twitter:description" content={metaDesc} />
+        <meta name="twitter:image" content={ogImage} />
+        {!path && (
+          <link rel="preload" as="image" href={ref(14)} fetchPriority="high" />
+        )}
         {["en", "te", "x-default"].map((l) => (
           <link
             key={l}
@@ -454,7 +620,7 @@ export default function Storefront({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              ...schema,
+              "@graph": graph,
             }).replace(/</g, "\\u003c"),
           }}
         />
@@ -468,7 +634,7 @@ export default function Storefront({
         }}
       >
         {brandLink}
-        <nav>
+        <nav aria-label={L("Primary", "ప్రధాన మెనూ")}>
           {links.map((a, i) =>
             i === 1 ? (
               <div className="catalogLink" key="cat">
@@ -576,7 +742,7 @@ export default function Storefront({
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
                   src={ref(item[0])}
-                  alt={i === slide ? T(item[4]) : ""}
+                  alt={i === slide ? item[5] : ""}
                 />
               ))}
               <div className="wrap">
@@ -604,11 +770,14 @@ export default function Storefront({
                 </div>
               </div>
             </section>
-            <aside className="wrap rates">
+            <aside
+              className="wrap rates"
+              aria-label={L("Today’s metal rates", "ఈ రోజు లోహాల ధరలు")}
+            >
               <div>
                 <Coins />
                 <div>
-                  <h3>{L("Today’s metal rates", "ఈ రోజు లోహాల ధరలు")}</h3>
+                  <h2>{L("Today’s metal rates", "ఈ రోజు లోహాల ధరలు")}</h2>
                   <span>
                     {L("Updated", "చివరి మార్పు")} · {updated}
                   </span>
@@ -632,7 +801,14 @@ export default function Storefront({
               <div className="tiles">
                 {materials.map((x, i) => (
                   <a key={x} href={shop + "?m=" + x}>
-                    <img src={ref([6, 12, 10, 11][i])} alt="" />
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={ref([6, 12, 10, 11][i])}
+                      srcSet={refSet([6, 12, 10, 11][i])}
+                      sizes="(max-width:680px) 46vw, (max-width:1000px) 23vw, 280px"
+                      alt=""
+                    />
                     <span>
                       {T(x)} <ArrowUpRight />
                     </span>
@@ -649,6 +825,7 @@ export default function Storefront({
                   >
                     <img
                       loading="lazy"
+                      decoding="async"
                       src={ref([11, 15, 17, 7, 9, 12, 3, 2][i], 480)}
                       alt=""
                     />
@@ -668,7 +845,17 @@ export default function Storefront({
               </Section>
             )}
             <section className="bridal reveal">
-              <img loading="lazy" src={ref(8)} alt="" />
+              <img
+                loading="lazy"
+                decoding="async"
+                src={ref(8)}
+                srcSet={refSet(8)}
+                sizes="(max-width:680px) 100vw, 53vw"
+                alt={L(
+                  "Traditional gold bridal jewellery set",
+                  "సంప్రదాయ బంగారు పెళ్లి ఆభరణాల సెట్",
+                )}
+              />
               <div>
                 <small>✧　{L("The bridal edit", "పెళ్లి నగలు")}</small>
                 <h2>{L("A celebration in gold", "పసిడి వేడుక")}</h2>
@@ -917,12 +1104,34 @@ export default function Storefront({
                 </a>
               </div>
               <div className="collage">
-                <img src={ref(3)} alt={L("Peacock pendant", "నెమలి లాకెట్")} />
-                <img src={ref(2)} alt={L("Floral studs", "పూల ముక్కుపుడకలు")} />
+                <img
+                  decoding="async"
+                  src={ref(3)}
+                  srcSet={refSet(3)}
+                  sizes="(max-width:680px) 78vw, 38vw"
+                  alt={L("Peacock pendant", "నెమలి లాకెట్")}
+                />
+                <img
+                  decoding="async"
+                  src={ref(2)}
+                  srcSet={refSet(2)}
+                  sizes="(max-width:680px) 38vw, 18vw"
+                  alt={L("Floral studs", "పూల ముక్కుపుడకలు")}
+                />
               </div>
             </section>
             <section className="wrap story reveal">
-              <img src={ref(5)} alt="" />
+              <img
+                loading="lazy"
+                decoding="async"
+                src={ref(5)}
+                srcSet={refSet(5)}
+                sizes="(max-width:680px) 92vw, 48vw"
+                alt={L(
+                  "Sunburst gold mangalsutra with black beads",
+                  "నల్లపూసల సూర్య కిరణాల బంగారు మంగళసూత్రం",
+                )}
+              />
               <div>
                 <small>{L("Our approach", "మా విధానం")}</small>
                 <h2>{L("From motif to finish", "నమూనా నుంచి మెరుపు వరకు")}</h2>
@@ -955,7 +1164,16 @@ export default function Storefront({
                     )}
                   </p>
                 </div>
-                <img src={ref(4)} alt="" />
+                <img
+                  decoding="async"
+                  src={ref(4)}
+                  srcSet={refSet(4)}
+                  sizes="(max-width:680px) 92vw, 38vw"
+                  alt={L(
+                    "Handcrafted gold rope chain",
+                    "చేతితో తయారు చేసిన బంగారు గొలుసు",
+                  )}
+                />
               </div>
               <div className="services">
                 {services.map(([Icon, k, v], i) => (
@@ -964,7 +1182,7 @@ export default function Storefront({
                       <Icon />
                       <small>0{i + 1}</small>
                     </div>
-                    <h3>{k}</h3>
+                    <h2>{k}</h2>
                     <p>{v}</p>
                     <a className="lineLink" href={message(intro + " — " + k)}>
                       {L("Ask about this service", "వివరాలు అడగండి")}
@@ -983,7 +1201,7 @@ export default function Storefront({
             <h1>{L("Visit us in Wanaparthy", "వనపర్తిలో మమ్మల్ని కలవండి")}</h1>
             <div className="contact">
               <article>
-                <h3>{name}</h3>
+                <h2>{name}</h2>
                 <p>
                   <MapPin />
                   {address}
@@ -1042,7 +1260,7 @@ export default function Storefront({
                   );
                 }}
               >
-                <h3>{L("Send an enquiry", "వివరాలు అడగండి")}</h3>
+                <h2>{L("Send an enquiry", "వివరాలు అడగండి")}</h2>
                 <label>
                   {L("Name", "పేరు")}
                   <input

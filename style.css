@@ -66,7 +66,9 @@ small {
   line-height: 1.55;
   letter-spacing: 0;
 }
-:lang(te) h3 {
+:lang(te) h3,
+:lang(te) .rates h2,
+:lang(te) :is(.services, .contact, .paper) h2 {
   font-size: 1.07em;
 }
 input,
@@ -442,6 +444,7 @@ footer small {
   color: var(--gold);
   stroke-width: 1.2;
 }
+.rates h2,
 .rates h3 {
   font-size: 21px;
 }
@@ -1043,6 +1046,7 @@ dd {
   .detail {
     gap: 4%;
   }
+  .rates h2,
   .rates h3 {
     font-size: 18px;
   }
@@ -1404,7 +1408,12 @@ dd {
   max-width: 480px;
   overflow-wrap: anywhere;
 }
-.footer a,
+.services h2,
+.contact h2,
+.paper h2 {
+  font-size: 22px;
+}
+footer a,
 .admin .productName,
 .admin .quick {
   overflow-wrap: anywhere;
