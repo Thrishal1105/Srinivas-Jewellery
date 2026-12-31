@@ -1,0 +1,1 @@
+export LOCAL_FIXTURES=1 SITE_URL=http://127.0.0.1:3000 LOCAL_PASSWORD=$(openssl rand -hex 12) LOCAL_TOKEN=$(openssl rand -hex 32) WHATSAPP=12025550123

@@ -1,0 +1,11 @@
+.next
+node_modules
+.env*
+!.env.example
+.shop
+.tmp
+.media
+*.tsbuildinfo
+/*.png
+
+.review/

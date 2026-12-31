@@ -1,0 +1,740 @@
+.admin {
+  font: 14px/1.55 var(--sans);
+  background: #f6f5f1;
+  min-height: 100vh;
+  color: #292526;
+}
+.admin h1,
+.admin h2,
+.admin h3 {
+  font-family: var(--sans);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+.admin h1 {
+  font-size: 27px;
+}
+.admin h2 {
+  font-size: 17px;
+}
+.admin .brand {
+  color: #f9e6c0;
+}
+.admin .brand img {
+  border: 1px solid #cba672;
+}
+.admin .brand b {
+  font-size: 8px;
+  font-style: normal;
+}
+.admin .rail,
+.admin .railBottom {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.admin .rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 222px;
+  background: linear-gradient(195deg, #371b21, #231b1c 52%);
+  padding: 30px 15px;
+  overflow: auto;
+  color: #e9dcd6;
+  z-index: 12;
+}
+.admin .rail .brand {
+  padding: 0 9px 30px;
+  border-bottom: 1px solid #ffffff1f;
+  margin-bottom: 18px;
+}
+.admin .rail small,
+.login .loginArt small {
+  color: #c9a975;
+  font-size: 9px;
+  margin: 8px 12px 15px;
+}
+.admin .rail button,
+.admin .rail a {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 12px;
+  padding: 12px 15px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 9px;
+}
+.admin .rail [aria-current],
+.admin .rail :is(button, a):hover {
+  color: #ffdfa3;
+  background: #fff1cb15;
+}
+.admin .rail [aria-current] {
+  box-shadow: inset 2px 0 0 #e7bc78;
+}
+.railBottom {
+  margin-top: auto;
+  border-top: 1px solid #ffffff1e;
+  padding-top: 20px;
+}
+.admin .workspace {
+  padding: 0 clamp(22px, 4vw, 65px) 60px;
+  margin-left: 222px;
+  max-width: 1500px;
+}
+.admin .utility {
+  font-size: 12px;
+  color: #736969;
+  height: 60px;
+  border-bottom: 1px solid var(--line);
+}
+.admin .utility svg {
+  margin-right: 5px;
+  color: var(--gold);
+}
+.admin .adminHeading {
+  margin: 29px 0 24px;
+}
+.adminHeading small {
+  margin-bottom: 7px;
+}
+.admin .stats,
+.admin .overview,
+.admin .fields,
+.admin .editor,
+.admin .picker,
+.admin .library {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+}
+.admin .overview,
+.admin .editor {
+  grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr);
+  align-items: start;
+}
+.admin .editor {
+  grid-template-columns: minmax(0, 1.2fr) minmax(310px, 1fr);
+  margin-top: 17px;
+}
+.admin .panel,
+.admin .stats button,
+.admin .asset {
+  background: white;
+  border: 1px solid #e8e2db;
+  border-radius: 14px;
+  box-shadow: 0 3px 7px #31201604;
+}
+.admin .panel {
+  padding: 23px;
+  margin-bottom: 17px;
+}
+.admin .panel h2 {
+  margin: 0 0 17px;
+}
+.admin .panel .between h2 {
+  margin-bottom: 0;
+}
+.admin .panel > .between:first-child {
+  margin-bottom: 17px;
+}
+.admin .stats {
+  margin-bottom: 20px;
+}
+.admin .stats button {
+  padding: 20px;
+  text-align: left;
+  justify-content: start;
+  gap: 14px;
+  color: #716763;
+  font-size: 12px;
+}
+.admin .stats button:hover,
+.admin .asset:hover {
+  border-color: #c9aa79;
+}
+.admin .stats svg {
+  width: 42px;
+  height: 42px;
+  padding: 11px;
+  border-radius: 13px;
+  background: #f7ede2;
+  color: #955625;
+}
+.admin .stats button:nth-child(2) svg {
+  background: #e6f1ea;
+  color: #29644b;
+}
+.admin .stats button:nth-child(3) svg {
+  background: #f7e7eb;
+  color: #853546;
+}
+.admin .stats strong {
+  display: block;
+  font-size: 25px;
+  line-height: 1.3;
+  color: var(--dark);
+}
+.admin i {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.admin .quick,
+.admin .rateRow,
+.admin .photoRow {
+  display: flex;
+  justify-content: start;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  border-top: 1px solid #f0ece6;
+  padding: 14px 0;
+  align-items: center;
+}
+.admin .quick span:first-of-type,
+.admin .photoRow div {
+  margin-right: auto;
+}
+.admin .quick span,
+.admin .productName span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.admin .quick svg:last-child {
+  margin-left: auto;
+}
+.admin .quick span + .pill + svg {
+  margin-left: 0;
+}
+.admin .quick:hover,
+.admin .productName:hover {
+  color: var(--gold);
+}
+.admin .rateRow {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.admin .rateRow strong {
+  font-weight: 550;
+}
+.admin .quick img,
+.admin .productName img,
+.admin .photoRow img {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.admin .pill {
+  font-weight: 550;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #f2eee7;
+  color: #6d5738;
+  white-space: nowrap;
+}
+.admin .Available {
+  background: #e0f1e8;
+  color: #21634b;
+}
+.admin .Unavailable {
+  color: #8b2437;
+  background: #faebeb;
+}
+.admin .toolbar,
+.admin .savebar,
+.admin .switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin .toolbar {
+  margin-bottom: 19px;
+  flex-wrap: wrap;
+  color: #756961;
+  font-size: 12px;
+}
+.admin .toolbar select {
+  width: auto;
+  font-size: 13px;
+}
+.admin .toolbar span {
+  margin-left: auto;
+}
+.admin .find {
+  position: relative;
+  width: min(310px, 100%);
+  margin: 0;
+}
+.admin .find svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+.admin .find input {
+  padding-left: 38px;
+}
+.admin .tableWrap {
+  overflow: auto;
+}
+.admin table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+.admin th {
+  background: #f6f4ef;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7c7067;
+  font-weight: 600;
+}
+.admin th,
+.admin td {
+  padding: 10px;
+  border-bottom: 1px solid #eee9e4;
+}
+.admin td:last-child {
+  white-space: nowrap;
+}
+.admin .productName {
+  font-weight: 600;
+  text-align: left;
+  gap: 12px;
+  justify-content: start;
+}
+.admin td:last-child button,
+.admin .photoRow > button:not(:first-child) {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: #746565;
+}
+.admin td:last-child button:hover,
+.admin .photoRow button:hover {
+  background: #f4ede6;
+  color: var(--wine);
+}
+.admin .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin .fields .wide {
+  grid-column: 1/-1;
+}
+.admin .panel > label,
+.admin .modal label {
+  margin: 15px 0;
+}
+.admin .switch {
+  background: #f4f1ec;
+  padding: 3px;
+  border-radius: 7px;
+  gap: 1px;
+}
+.admin .switch button {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.admin .switch [aria-pressed="true"] {
+  background: white;
+  color: var(--wine);
+  box-shadow: 0 1px 4px #0001;
+}
+.admin .upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--wine);
+  position: relative;
+  overflow: hidden;
+  gap: 6px;
+  font-size: 12px;
+}
+.admin .upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+  min-height: 100%;
+}
+.admin .upload:focus-within {
+  outline: 2px solid var(--gold);
+}
+.admin .adminHeading .upload {
+  background: var(--wine);
+  color: white;
+  font-size: 13px;
+  padding: 11px 17px;
+  border-radius: 9px;
+}
+.admin .photoRow {
+  font-size: 12px;
+  gap: 6px;
+}
+.admin .photoRow div {
+  display: grid;
+  gap: 5px;
+}
+.admin .photoRow button:disabled,
+.admin .asset button:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+.admin .pick {
+  display: grid;
+  gap: 15px;
+  border: 1px dashed #c6ab8b;
+  border-radius: 10px;
+  padding: 23px;
+  background: #fcf9f2;
+  color: var(--wine);
+  font-size: 13px;
+  margin-top: 12px;
+}
+.admin .savebar {
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 12px;
+  gap: 22px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 18px #2b15110a;
+}
+.admin .asset {
+  overflow: hidden;
+}
+.admin .asset > button {
+  display: flex;
+  width: 100%;
+}
+.admin .asset img {
+  aspect-ratio: 1.45;
+  width: 100%;
+}
+.admin .asset > div {
+  padding: 12px 15px;
+}
+.admin .asset strong {
+  font-size: 13px;
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.admin .asset .between {
+  margin-top: 8px;
+}
+.admin .modal {
+  background: #fff;
+  border-radius: 16px;
+  width: min(475px, 92vw);
+  padding: 25px;
+  color: var(--dark);
+}
+.admin .modal button {
+  position: relative;
+  top: auto;
+  right: auto;
+}
+.admin .modal .btn {
+  background: var(--wine);
+  border-radius: 8px;
+  padding: 11px 18px;
+}
+.admin .modal > img {
+  max-height: 56vh;
+  margin: 12px auto;
+  border-radius: 10px;
+}
+.admin .picker {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: 55vh;
+  overflow: auto;
+}
+.admin .picker button {
+  display: block;
+  border-radius: 6px;
+  padding: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.admin .picker img {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 6px;
+}
+.admin .summary p {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.admin .summary svg {
+  margin-top: 3px;
+  color: var(--gold);
+}
+.admin .toast {
+  position: fixed;
+  z-index: 18;
+  bottom: 22px;
+  right: 22px;
+  padding: 14px 20px;
+  background: #2b2121;
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 29px #0002;
+  max-width: min(400px, 90%);
+  display: flex;
+  gap: 14px;
+}
+.admin .adminMobile {
+  display: none;
+}
+.admin.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fffdf9;
+  align-items: center;
+}
+.login .loginArt {
+  background:
+    linear-gradient(#1a0b0cc9, transparent 38%, #220611ab),
+    url(/ref/6-1600.webp) center/cover;
+  min-height: 100vh;
+  padding: 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: white;
+}
+.login .loginArt h2 {
+  font: 600 42px var(--serif);
+}
+.login .loginArt small {
+  margin-left: 0;
+}
+.login form {
+  width: min(370px, 82%);
+  margin: auto;
+  padding: 40px 0;
+}
+.login form > .brand {
+  display: none;
+}
+.login form small {
+  margin-bottom: 17px;
+}
+.login form label,
+.login form button {
+  margin-bottom: 18px;
+  width: 100%;
+}
+.login form a {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 18px;
+}
+@media (max-width: 1120px) {
+  .admin .workspace {
+    padding-inline: 24px;
+    margin-left: 190px;
+  }
+  .admin .rail {
+    width: 190px;
+    padding-inline: 9px;
+  }
+  .admin .stats button {
+    padding: 14px;
+    gap: 8px;
+  }
+  .admin .stats svg {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+  }
+  .admin .library {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .admin .panel {
+    padding: 17px;
+  }
+  .admin .overview {
+    grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);
+  }
+  .admin .editor {
+    grid-template-columns: 1fr;
+  }
+  .admin .asset {
+    min-width: 0;
+  }
+}
+@media (max-width: 950px) {
+  .admin .workspace {
+    margin: 0;
+  }
+  .admin .utility {
+    display: none;
+  }
+  .admin .adminMobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: #301b20;
+    padding: 10px 20px;
+    color: white;
+    z-index: 13;
+  }
+  .admin .rail {
+    display: none;
+  }
+  .admin .rail.open {
+    display: flex;
+    top: 60px;
+    width: 240px;
+    padding-top: 10px;
+    box-shadow: 20px 15px 55px #0003;
+  }
+  .admin .rail .brand {
+    display: none;
+  }
+  .admin .adminMobile button {
+    padding: 8px;
+  }
+  .admin .stats {
+    gap: 10px;
+  }
+}
+@media (max-width: 730px) {
+  .admin.login {
+    grid-template-columns: 1fr;
+  }
+  .login .loginArt {
+    display: none;
+  }
+  .login form > .brand {
+    display: flex;
+    color: var(--wine);
+    margin-bottom: 50px;
+  }
+  .admin .workspace {
+    padding: 0 14px 30px;
+  }
+  .admin .overview,
+  .admin .editor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .admin .stats,
+  .admin .library {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .admin .stats button {
+    padding: 13px 9px;
+    font-size: 11px;
+  }
+  .admin .stats strong {
+    font-size: 20px;
+  }
+  .admin h1 {
+    font-size: 23px;
+  }
+  .admin .adminHeading {
+    margin: 22px 0;
+  }
+  .admin .adminHeading small {
+    font-size: 8px;
+  }
+  .admin .adminHeading :is(.btn, .upload) {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .admin .toolbar .find {
+    width: 100%;
+  }
+  .admin .toolbar select {
+    flex: 1;
+    min-width: 0;
+  }
+  .admin .toolbar span {
+    display: none;
+  }
+  .admin .quick {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .admin .quick .pill {
+    font-size: 10px;
+  }
+  .admin .quick svg:last-child {
+    display: none;
+  }
+  .admin .quick img {
+    width: 36px;
+    height: 36px;
+  }
+  .admin .panel {
+    padding: 14px;
+  }
+  .admin th:nth-child(2),
+  .admin th:nth-child(3),
+  .admin td:nth-child(2),
+  .admin td:nth-child(3) {
+    display: none;
+  }
+  .admin th,
+  .admin td {
+    padding: 9px 3px;
+    font-size: 11px;
+  }
+  .admin th {
+    font-size: 9px;
+  }
+  .admin .productName {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .admin .productName img {
+    width: 32px;
+    height: 32px;
+  }
+  .admin .productName i {
+    display: none;
+  }
+  .admin td .pill {
+    font-size: 9px;
+    padding: 4px;
+  }
+  .admin .fields {
+    gap: 10px;
+  }
+  .admin .asset > div {
+    padding: 10px;
+  }
+  .admin .editor h2 {
+    font-size: 15px;
+  }
+  .admin .photoRow > button:not(:first-child) {
+    width: 26px;
+  }
+  .admin .switch button {
+    padding: 4px 6px;
+  }
+}

@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> sjw@1.0.0 test
+> node tests/test.mjs
+
+Layouts passed 390
+Layouts passed 768
+Layouts passed 1024
+Layouts passed 1440
+42 design routes passed
+Search, SEO and WhatsApp passed
+Photo boundaries and rollback passed
+Owner, settings, rates, shared asset replacement, deletion, product editing, logout passed

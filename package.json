@@ -1,0 +1,38 @@
+{
+  "name": "sjw",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node tests/test.mjs",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "start": "next start -H 127.0.0.1",
+    "test:cloud": "node --test tests/test-cloud.mjs",
+    "test:model": "node --test tests/model.mjs",
+    "capture": "node tests/capture.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource/cormorant-garamond": "^6.0.2",
+    "@fontsource/noto-sans-telugu": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "cloudinary": "2.12.1",
+    "lucide-react": "^1.98.0",
+    "next": "^16.5.3",
+    "playwright": "^1.66.1",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3"
+  }
+}

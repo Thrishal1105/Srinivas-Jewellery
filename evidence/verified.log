@@ -1,0 +1,28 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> sjw@1.0.0 build
+> next build --webpack
+
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config took 39ms
+
+  Running TypeScript ...
+  Finished TypeScript in 7.0s ...
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.1s
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/2) ...
+✓ Generating static pages using 7 workers (2/2) in 138ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (pages)
+┌   /_app
+├ ƒ /[[...path]]
+├ ○ /404
+├ ○ /500
+└ ƒ /api/manage
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

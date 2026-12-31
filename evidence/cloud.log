@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> sjw@1.0.0 test:cloud
+> node --test tests/test-cloud.mjs
+
+(node:40) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/9cf05eee68f4/release/cloud-media.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/9cf05eee68f4/release/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ signed SDK requests use only expected public IDs and never send the secret (47.21976ms)
+✔ cleanup skips active and reference photos and retries a failed pair (2.201081ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 447.137022
